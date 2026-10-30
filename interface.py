@@ -467,7 +467,7 @@ class JanelaPrincipal(QMainWindow):
         self.player.tocar()
         self._atualizar_info(caminho)
         self._sincronizar_indice_fila()
-        self._destacar_musica_atual()
+        self.destacar_musica_atual()
 
         self.config.ultima_musica = caminho
         self.config.salvar()
@@ -649,7 +649,7 @@ class JanelaPrincipal(QMainWindow):
             self.rotulo_fila.setText("A Fila está vazia")
 
         self._sincronizar_indice_fila()
-        self._destacar_musica_atual()
+        self.destacar_musica_atual()
 
     def _sincronizar_indice_fila(self) -> None:
         """Descobre a posição da música atual dentro da Fila."""
@@ -659,10 +659,33 @@ class JanelaPrincipal(QMainWindow):
         else:
             self.indice_fila = -1
 
-    def _destacar_musica_atual(self) -> None:
-        """Seleciona na lista a música que está tocando no momento."""
-        if 0 <= self.indice_fila < self.lista_fila.count():
-            self.lista_fila.setCurrentRow(self.indice_fila)
+    def destacar_musica_atual(self) -> None:
+        """Aplica o CSS de destaque ao item da Fila que está tocando.
+
+        O destaque é feito com um QLabel sobre o item, usando o seletor
+        `QLabel#musicaTocando` definido em temas.py. Assim o visual da
+        música atual continua válido mesmo quando o usuário seleciona
+        outra linha da lista.
+        """
+        # Remove o destaque anterior; no máximo um item fica destacado.
+        for linha in range(self.lista_fila.count()):
+            item = self.lista_fila.item(linha)
+            if self.lista_fila.itemWidget(item) is not None:
+                self.lista_fila.removeItemWidget(item)
+
+        if not (0 <= self.indice_fila < self.lista_fila.count()):
+            return
+
+        item = self.lista_fila.item(self.indice_fila)
+
+        rotulo = QLabel(item.text())
+        rotulo.setObjectName("musicaTocando")
+        # Deixa os cliques passarem para o QListWidget (duplo clique para tocar).
+        rotulo.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+
+        self.lista_fila.setItemWidget(item, rotulo)
+        # Mantém a música atual visível sem alterar a seleção do usuário.
+        self.lista_fila.scrollToItem(item)
 
     def _tocar_item_fila(self, item: QListWidgetItem) -> None:
         caminho = item.data(Qt.ItemDataRole.UserRole)
@@ -675,7 +698,7 @@ class JanelaPrincipal(QMainWindow):
         # Em caso de músicas repetidas na Fila, respeita a linha clicada.
         if linha >= 0:
             self.indice_fila = linha
-            self._destacar_musica_atual()
+            self.destacar_musica_atual()
 
     def _limpar_fila(self) -> None:
         self.fila.clear()

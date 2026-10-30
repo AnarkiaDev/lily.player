@@ -136,6 +136,16 @@ QListWidget::item:selected {
     color: #000000;
 }
 
+/* Destaque da música que está tocando na Fila. */
+QLabel#musicaTocando {
+    background-color: #003b0f;
+    color: #00ff41;
+    border: none;
+    border-radius: 3px;
+    padding: 0px;
+    font-weight: bold;
+}
+
 QSlider::groove:horizontal {
     height: 4px;
     background-color: #003b0f;
@@ -336,6 +346,16 @@ QListWidget::item:hover {
 QListWidget::item:selected {
     background-color: #ff9ecb;
     color: #1b1118;
+}
+
+/* Destaque da música que está tocando na Fila. */
+QLabel#musicaTocando {
+    background-color: #5a2342;
+    color: #ffd6e7;
+    border: none;
+    border-radius: 4px;
+    padding: 0px;
+    font-weight: bold;
 }
 
 QSlider::groove:horizontal {

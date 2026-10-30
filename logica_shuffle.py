@@ -13,19 +13,21 @@ def embaralhar_lista(
     lista: list[str],
     musica_atual: str | None = None,
 ) -> list[str]:
-    """Retorna uma NOVA lista embaralhada, com a música atual na frente.
+    """Embaralha a lista recebida e devolve a música atual na posição 0.
 
-    - A lista original não é modificada.
-    - Se `musica_atual` não estiver na lista, apenas embaralha tudo.
-    - Duplicatas são preservadas, removendo somente a ocorrência atual.
+    - A lista original não é modificada; uma nova lista é retornada.
+    - Se `musica_atual` estiver na lista, ela é retirada antes do sorteio
+      e recolocada no topo.
+    - Se `musica_atual` não estiver na lista, ela é adicionada no topo para
+      que a reprodução atual não seja perdida.
+    - Duplicatas são preservadas, removendo apenas uma ocorrência da atual.
     """
     itens = list(lista)
 
-    if not itens:
-        return []
+    if musica_atual:
+        if musica_atual in itens:
+            itens.remove(musica_atual)
 
-    if musica_atual and musica_atual in itens:
-        itens.remove(musica_atual)
         random.shuffle(itens)
         return [musica_atual] + itens
 

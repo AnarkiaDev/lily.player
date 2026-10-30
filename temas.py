@@ -34,6 +34,14 @@ QLabel#capa {
     font-weight: bold;
 }
 
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #00ff41;
+    font-size: 15px;
+    font-weight: bold;
+}
+
 QLabel#tituloMusica {
     background: transparent;
     border: none;
@@ -219,6 +227,14 @@ QLabel#capa {
     border-radius: 8px;
     color: #ff9ecb;
     font-size: 18px;
+    font-weight: bold;
+}
+
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #ff9ecb;
+    font-size: 15px;
     font-weight: bold;
 }
 

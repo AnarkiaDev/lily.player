@@ -1,9 +1,12 @@
 """
 Interface gráfica da Lily.
 
-Constrói a janela principal (QMainWindow), o cabeçalho com capa e
-informações, os controles de reprodução, o painel lateral de Playlists,
-as abas Biblioteca e Fila e aplica o tema salvo no config.json.
+Constrói a janela principal (QMainWindow) com três layouts distintos em um
+QStackedWidget:
+
+- Terminal: layout textual, usado pelo tema Matrix.
+- Bocchi: layout com capa grande e botões arredondados, usado pelo tema Bocchi.
+- LCD: layout compacto com capa central e lista reduzida, usado pelo tema LCD.
 
 A Biblioteca apenas exibe todas as músicas encontradas. A Fila é a lista
 ativa: é nela que as playlists são carregadas, que a reprodução acontece
@@ -27,7 +30,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QPushButton,
     QSlider,
-    QSplitter,
+    QStackedWidget,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -53,17 +56,227 @@ EXTENSOES_AUDIO = {
 
 
 class JanelaPrincipal(QMainWindow):
-    """Janela principal da Lily."""
+    """Janela principal da Lily com três layouts alternáveis."""
 
+    # ------------------------------------------------------------------
+    # Estilos específicos de cada tela.
+    # O CSS global vem de temas.py; aqui ficam apenas ajustes de layout.
+    # ------------------------------------------------------------------
+    CSS_TERMINAL = """
+    QListWidget {
+        background: transparent;
+        border: none;
+        font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    }
+    QListWidget::item {
+        padding: 1px 2px;
+        border: none;
+    }
+    QTabWidget::pane {
+        border: none;
+    }
+    QTabBar::tab {
+        background: transparent;
+        border: none;
+        padding: 4px 8px;
+    }
+    QTabBar::tab:selected {
+        background: transparent;
+        border: none;
+        font-weight: bold;
+    }
+    QPushButton#botaoComando {
+        background: transparent;
+        border: none;
+        padding: 4px 6px;
+        font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    }
+    QPushButton#botaoComando:hover, QPushButton#botaoComando:pressed {
+        background: transparent;
+        border: none;
+        color: #ffffff;
+    }
+    QSlider::groove:horizontal {
+        height: 2px;
+        border-radius: 0;
+    }
+    QSlider::sub-page:horizontal {
+        border-radius: 0;
+    }
+    QSlider::handle:horizontal {
+        width: 8px;
+        border-radius: 0;
+        margin: -3px 0;
+    }
+    QLabel#tituloMusica {
+        font-size: 16px;
+    }
+    QLabel#rotuloPlaylists {
+        font-weight: bold;
+    }
+    """
+
+    CSS_BOCCHI = """
+    QPushButton#botaoBocchi {
+        border-radius: 18px;
+        padding: 10px 18px;
+        font-size: 14px;
+    }
+    QListWidget {
+        border-radius: 10px;
+    }
+    QLabel#tituloMusica {
+        font-size: 22px;
+        font-weight: bold;
+    }
+    QLabel#artistaMusica {
+        font-size: 13px;
+    }
+    """
+
+    # Como o tema LCD ainda não existe em temas.py, esta tela usa um CSS
+    # local de fallback. Se "LCD" for adicionado a TEMAS, o CSS de lá passa
+    # a ser usado automaticamente por aplicar_tema().
+    CSS_LCD = """
+    QMainWindow, QWidget {
+        background-color: #101410;
+        color: #a8ffb8;
+        font-family: "DejaVu Sans Mono", "Consolas", monospace;
+        font-size: 12px;
+    }
+    QFrame#cabecalho {
+        background-color: #1b241b;
+        border: 1px solid #4d664d;
+        border-radius: 0px;
+    }
+    QLabel#capa {
+        background-color: #0a0f0a;
+        border: 4px solid #6f8f6f;
+        border-radius: 0px;
+        color: #a8ffb8;
+    }
+    QLabel#tituloMusica {
+        color: #d4ffd9;
+        font-size: 17px;
+        font-weight: bold;
+    }
+    QLabel#artistaMusica, QLabel#tempo {
+        color: #7fbf8f;
+    }
+    QLabel#tituloPainel, QLabel#rotuloPlaylists {
+        color: #d4ffd9;
+        font-weight: bold;
+    }
+    QLabel#musicaTocando {
+        background-color: #2b4a2b;
+        color: #d4ffd9;
+        border: none;
+        border-radius: 0px;
+    }
+    QPushButton {
+        background-color: #1b241b;
+        color: #a8ffb8;
+        border: 1px solid #6f8f6f;
+        border-radius: 0px;
+        padding: 5px 10px;
+    }
+    QPushButton:hover {
+        background-color: #a8ffb8;
+        color: #101410;
+    }
+    QPushButton:pressed {
+        background-color: #6f8f6f;
+    }
+    QListWidget {
+        background-color: #0a0f0a;
+        color: #a8ffb8;
+        border: 1px solid #4d664d;
+        border-radius: 0px;
+    }
+    QListWidget::item {
+        padding: 2px;
+    }
+    QListWidget::item:selected {
+        background-color: #a8ffb8;
+        color: #101410;
+    }
+    QTabWidget::pane {
+        border: 1px solid #4d664d;
+    }
+    QTabBar::tab {
+        background-color: #1b241b;
+        color: #7fbf8f;
+        border: 1px solid #4d664d;
+        padding: 4px 10px;
+    }
+    QTabBar::tab:selected {
+        background-color: #a8ffb8;
+        color: #101410;
+    }
+    QSlider::groove:horizontal {
+        height: 6px;
+        background-color: #2a3a2a;
+        border: 1px solid #4d664d;
+        border-radius: 0px;
+    }
+    QSlider::sub-page:horizontal {
+        background-color: #a8ffb8;
+        border-radius: 0px;
+    }
+    QSlider::handle:horizontal {
+        background-color: #a8ffb8;
+        width: 10px;
+        margin: -3px 0;
+        border: 1px solid #101410;
+        border-radius: 0px;
+    }
+    QComboBox {
+        background-color: #1b241b;
+        color: #a8ffb8;
+        border: 1px solid #6f8f6f;
+        border-radius: 0px;
+        padding: 4px;
+    }
+    QComboBox QAbstractItemView {
+        background-color: #0a0f0a;
+        color: #a8ffb8;
+        selection-background-color: #a8ffb8;
+        selection-color: #101410;
+    }
+    QStatusBar {
+        background-color: #1b241b;
+        color: #7fbf8f;
+        border-top: 1px solid #4d664d;
+    }
+    QScrollBar:vertical {
+        background-color: #0a0f0a;
+        width: 10px;
+    }
+    QScrollBar::handle:vertical {
+        background-color: #4d664d;
+        min-height: 20px;
+    }
+    """
+
+    # ------------------------------------------------------------------
+    # Inicialização
+    # ------------------------------------------------------------------
     def __init__(self):
         super().__init__()
 
-        # Estado da aplicação
+        # Estado da aplicação.
         self.config = ConfigManager()
         self.player = PlayerVLC(self)
         self.arquivos_biblioteca: list[str] = []
         self.fila: list[str] = []
         self.indice_fila = -1
+
+        # Cada tela tem seu próprio conjunto de widgets. O estado (fila,
+        # biblioteca, configurações e player) é único e compartilhado.
+        self.telas: dict[str, dict] = {}
+        self.nome_tela_atual = "Terminal"
+        self.tema_atual = self.config.tema
+        self.aba_atual = "biblioteca"
 
         # Atualiza barra de progresso e tempos a cada meio segundo.
         self._timer = QTimer(self)
@@ -72,247 +285,471 @@ class JanelaPrincipal(QMainWindow):
 
         self._montar_interface()
         self._conectar_sinais()
-        self._aplicar_tema(self.config.tema)
+        self.aplicar_tema(self.config.tema)
         self._restaurar_estado()
+
+    @property
+    def tela_atual(self) -> dict:
+        """Conjunto de widgets da tela visível no momento."""
+        return self.telas[self.nome_tela_atual]
 
     # ------------------------------------------------------------------
     # Montagem da interface
     # ------------------------------------------------------------------
     def _montar_interface(self) -> None:
         self.setWindowTitle("Lily")
-        self.resize(980, 680)
-        self.setMinimumSize(760, 540)
+        self.resize(1050, 760)
+        self.setMinimumSize(860, 620)
 
         central = QWidget()
         self.setCentralWidget(central)
 
         raiz = QVBoxLayout(central)
-        raiz.setContentsMargins(16, 16, 16, 16)
-        raiz.setSpacing(14)
+        raiz.setContentsMargins(12, 12, 12, 12)
+        raiz.setSpacing(10)
 
-        raiz.addWidget(self._criar_cabecalho())
-        raiz.addWidget(self._criar_controles())
+        # A barra superior (volume e tema) é compartilhada pelas três telas.
+        raiz.addWidget(self._criar_barra_superior())
 
-        # A área principal é dividida entre o painel de playlists (esquerda)
-        # e as abas Biblioteca/Fila (direita).
-        conteudo = QSplitter(Qt.Orientation.Horizontal)
-        conteudo.setChildrenCollapsible(False)
-        conteudo.addWidget(self._criar_painel_playlists())
-
-        self.abas = QTabWidget()
-        self.aba_biblioteca = self._criar_aba_biblioteca()
-        self.aba_fila = self._criar_aba_fila()
-        self.abas.addTab(self.aba_biblioteca, "Biblioteca")
-        self.abas.addTab(self.aba_fila, "Fila")
-
-        conteudo.addWidget(self.abas)
-        conteudo.setStretchFactor(0, 0)
-        conteudo.setStretchFactor(1, 1)
-        conteudo.setSizes([220, 740])
-        raiz.addWidget(conteudo, 1)
+        # O restante da janela muda de layout conforme o tema.
+        self.stack = QStackedWidget()
+        self.stack.addWidget(self._criar_tela_terminal())
+        self.stack.addWidget(self._criar_tela_bocchi())
+        self.stack.addWidget(self._criar_tela_lcd())
+        raiz.addWidget(self.stack, 1)
 
         self.statusBar().showMessage("Pronto.")
 
-    def _criar_painel_playlists(self) -> QWidget:
-        """Painel lateral com as pastas de músicas salvas."""
-        painel = QWidget()
-        painel.setObjectName("painelPlaylists")
-        painel.setMinimumWidth(180)
-        painel.setMaximumWidth(300)
+    def _criar_barra_superior(self) -> QFrame:
+        """Barra fixa com volume e seletor de tema."""
+        barra = QFrame()
+        barra.setObjectName("cabecalho")
 
-        layout = QVBoxLayout(painel)
-        layout.setContentsMargins(0, 0, 10, 0)
-        layout.setSpacing(8)
-
-        titulo = QLabel("Playlists")
-        titulo.setObjectName("tituloPainel")
-
-        # Cada item guarda o caminho completo da pasta em UserRole.
-        self.lista_playlists = QListWidget()
-        self.lista_playlists.setToolTip(
-            "Clique em uma pasta para carregar as músicas na Fila."
-        )
-
-        self.botao_adicionar_pasta = QPushButton("Adicionar pasta")
-
-        layout.addWidget(titulo)
-        layout.addWidget(self.lista_playlists, 1)
-        layout.addWidget(self.botao_adicionar_pasta)
-        return painel
-
-    def _criar_cabecalho(self) -> QFrame:
-        """Capa, título e artista da música atual."""
-        painel = QFrame()
-        painel.setObjectName("cabecalho")
-
-        layout = QHBoxLayout(painel)
-        layout.setContentsMargins(14, 14, 14, 14)
-        layout.setSpacing(16)
-
-        self.capa = QLabel("LILY")
-        self.capa.setObjectName("capa")
-        self.capa.setFixedSize(120, 120)
-        self.capa.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        info = QVBoxLayout()
-        info.setSpacing(6)
-
-        self.titulo_musica = QLabel("Nenhuma música")
-        self.titulo_musica.setObjectName("tituloMusica")
-        self.titulo_musica.setWordWrap(True)
-
-        self.artista_musica = QLabel("Adicione uma pasta para começar")
-        self.artista_musica.setObjectName("artistaMusica")
-        self.artista_musica.setWordWrap(True)
-
-        info.addStretch()
-        info.addWidget(self.titulo_musica)
-        info.addWidget(self.artista_musica)
-        info.addStretch()
-
-        layout.addWidget(self.capa)
-        layout.addLayout(info, 1)
-        return painel
-
-    def _criar_controles(self) -> QWidget:
-        """Barra de progresso, botões de reprodução, volume e seletor de tema."""
-        painel = QWidget()
-        layout = QVBoxLayout(painel)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(8)
-
-        # Linha da barra de progresso
-        linha_tempo = QHBoxLayout()
-        linha_tempo.setSpacing(10)
-
-        self.tempo_atual = QLabel("0:00")
-        self.tempo_atual.setObjectName("tempo")
-
-        self.tempo_total = QLabel("0:00")
-        self.tempo_total.setObjectName("tempo")
-        self.tempo_total.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-
-        self.barra_progresso = QSlider(Qt.Orientation.Horizontal)
-        self.barra_progresso.setRange(0, 1000)
-
-        linha_tempo.addWidget(self.tempo_atual)
-        linha_tempo.addWidget(self.barra_progresso, 1)
-        linha_tempo.addWidget(self.tempo_total)
-
-        # Linha dos botões
-        linha_botoes = QHBoxLayout()
-        linha_botoes.setSpacing(8)
-
-        self.botao_anterior = QPushButton("Anterior")
-        self.botao_play = QPushButton("Tocar")
-        self.botao_play.setObjectName("botaoPrincipal")
-        self.botao_parar = QPushButton("Parar")
-        self.botao_proxima = QPushButton("Próxima")
-        self.botao_embaralhar = QPushButton("Embaralhar")
-
-        linha_botoes.addWidget(self.botao_anterior)
-        linha_botoes.addWidget(self.botao_play)
-        linha_botoes.addWidget(self.botao_parar)
-        linha_botoes.addWidget(self.botao_proxima)
-        linha_botoes.addWidget(self.botao_embaralhar)
-        linha_botoes.addStretch()
-
-        # Volume
-        rotulo_volume = QLabel("Volume")
-        self.barra_volume = QSlider(Qt.Orientation.Horizontal)
-        self.barra_volume.setRange(0, 100)
-        self.barra_volume.setFixedWidth(120)
-
-        linha_botoes.addWidget(rotulo_volume)
-        linha_botoes.addWidget(self.barra_volume)
-
-        # Seletor de tema
-        rotulo_tema = QLabel("Tema")
-        self.combo_tema = QComboBox()
-        self.combo_tema.addItems(list(TEMAS.keys()))
-        self.combo_tema.setFixedWidth(110)
-
-        linha_botoes.addWidget(rotulo_tema)
-        linha_botoes.addWidget(self.combo_tema)
-
-        layout.addLayout(linha_tempo)
-        layout.addLayout(linha_botoes)
-        return painel
-
-    def _criar_aba_biblioteca(self) -> QWidget:
-        """Aba somente de consulta com todas as músicas encontradas no sistema."""
-        pagina = QWidget()
-        layout = QVBoxLayout(pagina)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout = QHBoxLayout(barra)
+        layout.setContentsMargins(14, 10, 14, 10)
         layout.setSpacing(10)
 
+        logo = QLabel("LILY")
+        fonte = logo.font()
+        fonte.setPointSize(18)
+        fonte.setBold(True)
+        logo.setFont(fonte)
+        layout.addWidget(logo)
+        layout.addStretch()
+
+        rotulo_volume = QLabel("VOL")
+        self.barra_volume = QSlider(Qt.Orientation.Horizontal)
+        self.barra_volume.setRange(0, 100)
+        self.barra_volume.setFixedWidth(130)
+
+        rotulo_tema = QLabel("TEMA")
+        self.combo_tema = QComboBox()
+        temas = list(TEMAS.keys())
+        # O tema LCD é adicionado aqui para permitir testar a terceira tela
+        # sem alterar temas.py. Se ele já existir em TEMAS, não duplica.
+        if "LCD" not in temas:
+            temas.append("LCD")
+        self.combo_tema.addItems(temas)
+        self.combo_tema.setFixedWidth(120)
+
+        layout.addWidget(rotulo_volume)
+        layout.addWidget(self.barra_volume)
+        layout.addSpacing(12)
+        layout.addWidget(rotulo_tema)
+        layout.addWidget(self.combo_tema)
+        return barra
+
+    # ------------------------------------------------------------------
+    # Componentes comuns às três telas
+    # ------------------------------------------------------------------
+    def _criar_componentes_tela(self, nome: str) -> dict:
+        """Cria os widgets de uma tela, sem posicioná-los no layout."""
+        tela: dict = {"nome": nome}
+
+        tela["capa"] = QLabel("LILY")
+        tela["capa"].setObjectName("capa")
+        tela["capa"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        tela["titulo_musica"] = QLabel("Nenhuma música")
+        tela["titulo_musica"].setObjectName("tituloMusica")
+        tela["titulo_musica"].setWordWrap(True)
+
+        tela["artista_musica"] = QLabel("Adicione uma pasta para começar")
+        tela["artista_musica"].setObjectName("artistaMusica")
+        tela["artista_musica"].setWordWrap(True)
+
+        tela["lista_playlists"] = QListWidget()
+        tela["lista_playlists"].setToolTip(
+            "Clique em uma pasta para carregar as músicas na Fila."
+        )
+        tela["botao_adicionar_pasta"] = QPushButton(
+            self._texto_auxiliar(nome, "adicionar_pasta")
+        )
+        self._configurar_botao_auxiliar(tela["botao_adicionar_pasta"], nome)
+
+        tela["abas"] = QTabWidget()
+        tela["aba_biblioteca"] = self._criar_aba_biblioteca(tela, nome)
+        tela["aba_fila"] = self._criar_aba_fila(tela, nome)
+        tela["abas"].addTab(
+            tela["aba_biblioteca"], self._texto_aba(nome, "biblioteca")
+        )
+        tela["abas"].addTab(tela["aba_fila"], self._texto_aba(nome, "fila"))
+
+        tela["barra_progresso"] = QSlider(Qt.Orientation.Horizontal)
+        tela["barra_progresso"].setRange(0, 1000)
+
+        tela["tempo_atual"] = QLabel("0:00")
+        tela["tempo_atual"].setObjectName("tempo")
+        tela["tempo_total"] = QLabel("0:00")
+        tela["tempo_total"].setObjectName("tempo")
+        tela["tempo_total"].setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+
+        textos = {
+            "Terminal": {
+                "anterior": "[ PREV ]",
+                "play": "[ PLAY ]",
+                "parar": "[ STOP ]",
+                "proxima": "[ NEXT ]",
+                "embaralhar": "[ SHUFFLE ]",
+            },
+            "Bocchi": {
+                "anterior": "Anterior",
+                "play": "Tocar",
+                "parar": "Parar",
+                "proxima": "Próxima",
+                "embaralhar": "Embaralhar",
+            },
+            "LCD": {
+                "anterior": "◀◀",
+                "play": "▶",
+                "parar": "■",
+                "proxima": "▶▶",
+                "embaralhar": "⇄",
+            },
+        }
+
+        for chave, texto in textos[nome].items():
+            botao = QPushButton(texto)
+            if chave == "play":
+                fonte = botao.font()
+                fonte.setBold(True)
+                botao.setFont(fonte)
+
+            if nome == "Terminal":
+                botao.setObjectName("botaoComando")
+            elif nome == "Bocchi":
+                botao.setObjectName("botaoBocchi")
+                botao.setMinimumHeight(46)
+                botao.setMinimumWidth(90)
+            else:
+                botao.setObjectName("botaoLCD")
+                botao.setFixedHeight(38)
+                botao.setMinimumWidth(48)
+
+            botao.setCursor(Qt.CursorShape.PointingHandCursor)
+            tela[f"botao_{chave}"] = botao
+
+        return tela
+
+    @staticmethod
+    def _texto_auxiliar(nome: str, tipo: str) -> str:
+        """Textos dos botões auxiliares variam conforme o layout."""
+        textos = {
+            "Terminal": {
+                "adicionar_pasta": "[ ADD FOLDER ]",
+                "adicionar_fila": "[ QUEUE ]",
+                "limpar_fila": "[ CLEAR ]",
+            },
+            "Bocchi": {
+                "adicionar_pasta": "Adicionar pasta",
+                "adicionar_fila": "Adicionar à fila",
+                "limpar_fila": "Limpar fila",
+            },
+            "LCD": {
+                "adicionar_pasta": "+ PASTA",
+                "adicionar_fila": "+ FILA",
+                "limpar_fila": "LIMPAR",
+            },
+        }
+        return textos[nome][tipo]
+
+    @staticmethod
+    def _configurar_botao_auxiliar(botao: QPushButton, nome: str) -> None:
+        """Aplica o estilo de botão auxiliar adequado à tela."""
+        if nome == "Terminal":
+            botao.setObjectName("botaoComando")
+        elif nome == "Bocchi":
+            botao.setObjectName("botaoBocchi")
+            botao.setMinimumHeight(38)
+        else:
+            botao.setObjectName("botaoLCD")
+        botao.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    @staticmethod
+    def _texto_aba(nome: str, tipo: str) -> str:
+        if nome == "Terminal":
+            return "BIBLIOTECA" if tipo == "biblioteca" else "FILA"
+        if nome == "LCD":
+            return "BIB" if tipo == "biblioteca" else "FILA"
+        return "Biblioteca" if tipo == "biblioteca" else "Fila"
+
+    def _criar_aba_biblioteca(self, tela: dict, nome: str) -> QWidget:
+        """Aba somente de consulta com todas as músicas encontradas."""
+        pagina = QWidget()
+        layout = QVBoxLayout(pagina)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(6)
+
         barra = QHBoxLayout()
-        self.rotulo_biblioteca = QLabel("Nenhuma música encontrada")
-        self.rotulo_biblioteca.setObjectName("artistaMusica")
+        tela["rotulo_biblioteca"] = QLabel("Nenhuma música encontrada")
+        tela["rotulo_biblioteca"].setObjectName("artistaMusica")
 
-        # A biblioteca não toca diretamente: o usuário envia a seleção para a Fila.
-        self.botao_adicionar_fila = QPushButton("Adicionar à fila")
+        # A biblioteca não toca diretamente: o usuário envia a seleção
+        # para a Fila.
+        tela["botao_adicionar_fila"] = QPushButton(
+            self._texto_auxiliar(nome, "adicionar_fila")
+        )
+        self._configurar_botao_auxiliar(tela["botao_adicionar_fila"], nome)
 
-        barra.addWidget(self.rotulo_biblioteca)
+        barra.addWidget(tela["rotulo_biblioteca"])
         barra.addStretch()
-        barra.addWidget(self.botao_adicionar_fila)
+        barra.addWidget(tela["botao_adicionar_fila"])
 
-        self.lista_biblioteca = QListWidget()
-        self.lista_biblioteca.setToolTip(
+        tela["lista_biblioteca"] = QListWidget()
+        tela["lista_biblioteca"].setToolTip(
             "Clique duas vezes para adicionar a música à Fila."
         )
 
         layout.addLayout(barra)
-        layout.addWidget(self.lista_biblioteca, 1)
+        layout.addWidget(tela["lista_biblioteca"], 1)
         return pagina
 
-    def _criar_aba_fila(self) -> QWidget:
+    def _criar_aba_fila(self, tela: dict, nome: str) -> QWidget:
         """Aba com a lista ativa de reprodução (playlist carregada)."""
         pagina = QWidget()
         layout = QVBoxLayout(pagina)
-        layout.setContentsMargins(10, 10, 10, 10)
-        layout.setSpacing(10)
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(6)
 
         barra = QHBoxLayout()
-        self.rotulo_fila = QLabel("A fila está vazia")
-        self.rotulo_fila.setObjectName("artistaMusica")
+        tela["rotulo_fila"] = QLabel("A fila está vazia")
+        tela["rotulo_fila"].setObjectName("artistaMusica")
 
-        self.botao_limpar_fila = QPushButton("Limpar fila")
+        tela["botao_limpar_fila"] = QPushButton(
+            self._texto_auxiliar(nome, "limpar_fila")
+        )
+        self._configurar_botao_auxiliar(tela["botao_limpar_fila"], nome)
 
-        barra.addWidget(self.rotulo_fila)
+        barra.addWidget(tela["rotulo_fila"])
         barra.addStretch()
-        barra.addWidget(self.botao_limpar_fila)
+        barra.addWidget(tela["botao_limpar_fila"])
 
-        self.lista_fila = QListWidget()
-        self.lista_fila.setToolTip(
+        tela["lista_fila"] = QListWidget()
+        tela["lista_fila"].setToolTip(
             "Clique duas vezes em uma música da Fila para tocar."
         )
 
         layout.addLayout(barra)
-        layout.addWidget(self.lista_fila, 1)
+        layout.addWidget(tela["lista_fila"], 1)
+        return pagina
+
+    @staticmethod
+    def _criar_linha_progresso(tela: dict) -> QHBoxLayout:
+        linha = QHBoxLayout()
+        linha.setSpacing(8)
+        linha.addWidget(tela["tempo_atual"])
+        linha.addWidget(tela["barra_progresso"], 1)
+        linha.addWidget(tela["tempo_total"])
+        return linha
+
+    def _criar_linha_botoes(self, tela: dict, nome: str) -> QHBoxLayout:
+        linha = QHBoxLayout()
+        linha.setSpacing(12 if nome == "Bocchi" else 6)
+
+        # Terminal alinha os comandos à esquerda; Bocchi e LCD centralizam.
+        if nome != "Terminal":
+            linha.addStretch()
+
+        for chave in ("anterior", "play", "parar", "proxima", "embaralhar"):
+            linha.addWidget(tela[f"botao_{chave}"])
+
+        linha.addStretch()
+        return linha
+
+    # ------------------------------------------------------------------
+    # Telas
+    # ------------------------------------------------------------------
+    def _criar_tela_terminal(self) -> QWidget:
+        """Layout textual e compacto para o tema Matrix."""
+        tela = self._criar_componentes_tela("Terminal")
+        pagina = QWidget()
+
+        raiz = QHBoxLayout(pagina)
+        raiz.setContentsMargins(10, 10, 10, 10)
+        raiz.setSpacing(14)
+
+        lateral = QWidget()
+        lateral.setFixedWidth(240)
+        lat = QVBoxLayout(lateral)
+        lat.setContentsMargins(0, 0, 0, 0)
+        lat.setSpacing(6)
+
+        # Capa minúscula à esquerda, como um selo do terminal.
+        tela["capa"].setFixedSize(56, 56)
+        lat.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignLeft)
+        lat.addWidget(tela["titulo_musica"])
+        lat.addWidget(tela["artista_musica"])
+        lat.addSpacing(10)
+
+        rotulo = QLabel("> PLAYLISTS")
+        rotulo.setObjectName("rotuloPlaylists")
+        lat.addWidget(rotulo)
+        lat.addWidget(tela["lista_playlists"], 1)
+        lat.addWidget(tela["botao_adicionar_pasta"])
+        raiz.addWidget(lateral)
+
+        direita = QVBoxLayout()
+        direita.setSpacing(8)
+        direita.addWidget(tela["abas"], 1)
+        direita.addLayout(self._criar_linha_progresso(tela))
+        direita.addLayout(self._criar_linha_botoes(tela, "Terminal"))
+        raiz.addLayout(direita, 1)
+
+        pagina.setStyleSheet(self.CSS_TERMINAL)
+        tela["pagina"] = pagina
+        self.telas["Terminal"] = tela
+        return pagina
+
+    def _criar_tela_bocchi(self) -> QWidget:
+        """Layout com capa grande e botões arredondados para o tema Bocchi."""
+        tela = self._criar_componentes_tela("Bocchi")
+        pagina = QWidget()
+
+        raiz = QHBoxLayout(pagina)
+        raiz.setContentsMargins(10, 10, 10, 10)
+        raiz.setSpacing(16)
+
+        lateral = QWidget()
+        lateral.setFixedWidth(210)
+        lat = QVBoxLayout(lateral)
+        lat.setContentsMargins(0, 0, 0, 0)
+        lat.setSpacing(8)
+
+        rotulo = QLabel("Playlists")
+        rotulo.setObjectName("tituloPainel")
+        lat.addWidget(rotulo)
+        lat.addWidget(tela["lista_playlists"], 1)
+        lat.addWidget(tela["botao_adicionar_pasta"])
+        raiz.addWidget(lateral)
+
+        direita = QVBoxLayout()
+        direita.setSpacing(8)
+
+        # Capa grande e centralizada no topo.
+        tela["capa"].setFixedSize(230, 230)
+        direita.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        direita.addWidget(tela["titulo_musica"])
+        direita.addWidget(tela["artista_musica"])
+        direita.addSpacing(6)
+
+        direita.addWidget(tela["abas"], 1)
+        direita.addLayout(self._criar_linha_progresso(tela))
+        direita.addLayout(self._criar_linha_botoes(tela, "Bocchi"))
+        raiz.addLayout(direita, 1)
+
+        pagina.setStyleSheet(self.CSS_BOCCHI)
+        tela["pagina"] = pagina
+        self.telas["Bocchi"] = tela
+        return pagina
+
+    def _criar_tela_lcd(self) -> QWidget:
+        """Layout de monitor antigo: lista em cima, capa central e setinhas."""
+        tela = self._criar_componentes_tela("LCD")
+        pagina = QWidget()
+
+        raiz = QVBoxLayout(pagina)
+        raiz.setContentsMargins(10, 10, 10, 10)
+        raiz.setSpacing(8)
+
+        # O topo fica com altura fixa para a lista de músicas não empurrar
+        # a capa e os botões para fora da tela.
+        topo_widget = QWidget()
+        topo_widget.setFixedHeight(180)
+        topo = QHBoxLayout(topo_widget)
+        topo.setContentsMargins(0, 0, 0, 0)
+        topo.setSpacing(12)
+
+        lateral = QWidget()
+        lateral.setFixedWidth(200)
+        lat = QVBoxLayout(lateral)
+        lat.setContentsMargins(0, 0, 0, 0)
+        lat.setSpacing(4)
+
+        rotulo = QLabel("PLAYLISTS")
+        rotulo.setObjectName("tituloPainel")
+        lat.addWidget(rotulo)
+        tela["lista_playlists"].setFixedHeight(120)
+        lat.addWidget(tela["lista_playlists"])
+        lat.addWidget(tela["botao_adicionar_pasta"])
+        topo.addWidget(lateral)
+
+        direita_topo = QVBoxLayout()
+        direita_topo.setSpacing(4)
+        # Poucos itens visíveis por vez, como em um visor de LCD.
+        tela["abas"].setFixedHeight(150)
+        tela["lista_biblioteca"].setFixedHeight(100)
+        tela["lista_fila"].setFixedHeight(100)
+        direita_topo.addWidget(tela["abas"])
+        topo.addLayout(direita_topo, 1)
+        raiz.addWidget(topo_widget, 0)
+        raiz.addStretch(1)
+
+        # Capa central com borda quadrada (definida em CSS_LCD).
+        tela["capa"].setFixedSize(190, 190)
+        raiz.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        raiz.addWidget(tela["titulo_musica"])
+        raiz.addWidget(tela["artista_musica"])
+        raiz.addLayout(self._criar_linha_progresso(tela))
+        raiz.addLayout(self._criar_linha_botoes(tela, "LCD"))
+
+        tela["pagina"] = pagina
+        self.telas["LCD"] = tela
         return pagina
 
     # ------------------------------------------------------------------
     # Sinais
     # ------------------------------------------------------------------
     def _conectar_sinais(self) -> None:
-        self.botao_anterior.clicked.connect(self._musica_anterior)
-        self.botao_play.clicked.connect(self._alternar_reproducao)
-        self.botao_parar.clicked.connect(self._parar)
-        self.botao_proxima.clicked.connect(self._proxima_musica)
-        self.botao_embaralhar.clicked.connect(self._embaralhar)
+        # Conecta os widgets das três telas aos mesmos handlers. O handler
+        # sempre age sobre a tela visível e sobre o estado global.
+        for tela in self.telas.values():
+            tela["botao_anterior"].clicked.connect(self._musica_anterior)
+            tela["botao_play"].clicked.connect(self._alternar_reproducao)
+            tela["botao_parar"].clicked.connect(self._parar)
+            tela["botao_proxima"].clicked.connect(self._proxima_musica)
+            tela["botao_embaralhar"].clicked.connect(self._embaralhar)
 
-        self.botao_adicionar_pasta.clicked.connect(self._adicionar_pasta)
-        self.botao_adicionar_fila.clicked.connect(self._adicionar_a_fila)
-        self.botao_limpar_fila.clicked.connect(self._limpar_fila)
+            tela["botao_adicionar_pasta"].clicked.connect(self._adicionar_pasta)
+            tela["botao_adicionar_fila"].clicked.connect(self._adicionar_a_fila)
+            tela["botao_limpar_fila"].clicked.connect(self._limpar_fila)
 
-        self.lista_playlists.itemClicked.connect(self._carregar_playlist_na_fila)
-        self.lista_biblioteca.itemDoubleClicked.connect(
-            self._adicionar_item_biblioteca_a_fila
-        )
-        self.lista_fila.itemDoubleClicked.connect(self._tocar_item_fila)
+            tela["lista_playlists"].itemClicked.connect(
+                self._carregar_playlist_na_fila
+            )
+            tela["lista_biblioteca"].itemDoubleClicked.connect(
+                self._adicionar_item_biblioteca_a_fila
+            )
+            tela["lista_fila"].itemDoubleClicked.connect(self._tocar_item_fila)
 
-        self.barra_progresso.sliderReleased.connect(self._buscar_posicao)
+            tela["barra_progresso"].sliderReleased.connect(self._buscar_posicao)
+            tela["abas"].currentChanged.connect(self._registrar_aba_atual)
+
         self.barra_volume.valueChanged.connect(self._mudar_volume)
         self.barra_volume.sliderReleased.connect(self.config.salvar)
         self.combo_tema.currentTextChanged.connect(self._mudar_tema)
@@ -320,22 +757,58 @@ class JanelaPrincipal(QMainWindow):
         self.player.estado_alterado.connect(self._sincronizar_botao_play)
         self.player.fim_musica.connect(self._ao_fim_musica)
 
+    def _registrar_aba_atual(self, indice: int) -> None:
+        """Guarda a aba ativa para repeti-la ao trocar de layout."""
+        if self.sender() is self.tela_atual["abas"]:
+            self.aba_atual = "fila" if indice == 1 else "biblioteca"
+
     # ------------------------------------------------------------------
-    # Tema
+    # Tema e troca de tela
     # ------------------------------------------------------------------
-    def _aplicar_tema(self, nome: str) -> None:
-        """Aplica o CSS do tema e mantém o seletor sincronizado."""
-        nome = nome if nome in TEMAS else "Matrix"
-        self.setStyleSheet(obter_tema(nome))
-        self.config.tema = nome
+    def aplicar_tema(self, nome: str | None = None) -> None:
+        """Aplica o CSS e troca a tela visível do QStackedWidget.
+
+        Matrix -> Terminal, Bocchi -> Bocchi e LCD -> LCD. Como o tema LCD
+        ainda não existe em temas.py, ele usa CSS_LCD como fallback local.
+        """
+        nome = nome or self.tema_atual
+
+        if nome in TEMAS:
+            css = obter_tema(nome)
+        elif nome == "LCD":
+            css = self.CSS_LCD
+        else:
+            nome = "Matrix"
+            css = obter_tema(nome)
+
+        self.setStyleSheet(css)
+        self.tema_atual = nome
+
+        # O ConfigManager só conhece Matrix e Bocchi. Para não gravar um
+        # valor inválido, o LCD fica apenas como estado de interface.
+        if nome in TEMAS:
+            self.config.tema = nome
 
         if hasattr(self, "combo_tema"):
             self.combo_tema.blockSignals(True)
             self.combo_tema.setCurrentText(nome)
             self.combo_tema.blockSignals(False)
 
+        tela_nome = {
+            "Matrix": "Terminal",
+            "Bocchi": "Bocchi",
+            "LCD": "LCD",
+        }.get(nome, "Terminal")
+
+        self.nome_tela_atual = tela_nome
+        if hasattr(self, "stack"):
+            self.stack.setCurrentWidget(self.telas[tela_nome]["pagina"])
+            # A tela que estava escondida pode estar desatualizada; recria
+            # suas listas a partir do estado global antes de exibi-la.
+            self._sincronizar_tela(tela_nome)
+
     def _mudar_tema(self, nome: str) -> None:
-        self._aplicar_tema(nome)
+        self.aplicar_tema(nome)
         self.config.salvar()
         self.statusBar().showMessage(f"Tema {nome} aplicado.")
 
@@ -343,8 +816,11 @@ class JanelaPrincipal(QMainWindow):
     # Playlists (pastas salvas)
     # ------------------------------------------------------------------
     def _atualizar_playlists(self) -> None:
-        """Preenche o painel lateral com as pastas salvas no config.json."""
-        self.lista_playlists.clear()
+        """Atualiza o painel de playlists da tela visível."""
+        self._atualizar_playlists_tela(self.tela_atual)
+
+    def _atualizar_playlists_tela(self, tela: dict) -> None:
+        tela["lista_playlists"].clear()
 
         for pasta in self.config.pastas_musicas:
             caminho = Path(pasta)
@@ -352,7 +828,7 @@ class JanelaPrincipal(QMainWindow):
             item = QListWidgetItem(nome)
             item.setData(Qt.ItemDataRole.UserRole, pasta)
             item.setToolTip(pasta)
-            self.lista_playlists.addItem(item)
+            tela["lista_playlists"].addItem(item)
 
     def _carregar_playlist_na_fila(self, item: QListWidgetItem) -> None:
         """Limpa a Fila e coloca nela todas as músicas da pasta clicada."""
@@ -364,7 +840,9 @@ class JanelaPrincipal(QMainWindow):
         self.fila = musicas
         self.indice_fila = -1
         self._atualizar_lista_fila()
-        self.abas.setCurrentWidget(self.aba_fila)
+
+        tela = self.tela_atual
+        tela["abas"].setCurrentWidget(tela["aba_fila"])
 
         nome = Path(pasta).name or str(pasta)
         if musicas:
@@ -401,27 +879,29 @@ class JanelaPrincipal(QMainWindow):
                     vistos.add(caminho)
                     encontrados.append(caminho)
 
-        self._preencher_lista(encontrados)
-        self._atualizar_rotulo_biblioteca()
+        tela = self.tela_atual
+        self._preencher_lista_biblioteca(tela, encontrados)
+        self._atualizar_rotulo_biblioteca(tela)
 
-    def _preencher_lista(self, caminhos: list[str]) -> None:
-        """Recria o QListWidget da biblioteca a partir de uma lista de caminhos."""
-        self.lista_biblioteca.clear()
+    def _preencher_lista_biblioteca(self, tela: dict, caminhos: list[str]) -> None:
+        """Recria a lista da Biblioteca de uma tela a partir dos caminhos."""
+        tela["lista_biblioteca"].clear()
 
         for caminho in caminhos:
             item = QListWidgetItem(Path(caminho).stem)
             item.setData(Qt.ItemDataRole.UserRole, caminho)
             item.setToolTip(caminho)
-            self.lista_biblioteca.addItem(item)
+            tela["lista_biblioteca"].addItem(item)
 
         self.arquivos_biblioteca = list(caminhos)
 
-    def _atualizar_rotulo_biblioteca(self) -> None:
-        total = len(self.arquivos_biblioteca)
+    @staticmethod
+    def _atualizar_rotulo_biblioteca(tela: dict) -> None:
+        total = tela["lista_biblioteca"].count()
         if total == 0:
-            self.rotulo_biblioteca.setText("Nenhuma música encontrada")
+            tela["rotulo_biblioteca"].setText("Nenhuma música encontrada")
         else:
-            self.rotulo_biblioteca.setText(
+            tela["rotulo_biblioteca"].setText(
                 f"{total} música(s) encontradas nas pastas salvas"
             )
 
@@ -449,7 +929,8 @@ class JanelaPrincipal(QMainWindow):
 
         self.fila.append(caminho)
         self._atualizar_lista_fila()
-        self.abas.setCurrentWidget(self.aba_fila)
+        tela = self.tela_atual
+        tela["abas"].setCurrentWidget(tela["aba_fila"])
         self.statusBar().showMessage(f"'{Path(caminho).stem}' adicionada à Fila.")
 
     # ------------------------------------------------------------------
@@ -457,7 +938,9 @@ class JanelaPrincipal(QMainWindow):
     # ------------------------------------------------------------------
     def _tocar_arquivo(self, caminho: str) -> None:
         if not self.player.disponivel:
-            self.statusBar().showMessage("python-vlc não encontrado: reprodução indisponível.")
+            self.statusBar().showMessage(
+                "python-vlc não encontrado: reprodução indisponível."
+            )
             return
 
         if not self.player.carregar(caminho):
@@ -465,7 +948,7 @@ class JanelaPrincipal(QMainWindow):
             return
 
         self.player.tocar()
-        self._atualizar_info(caminho)
+        self._atualizar_info_tela(self.tela_atual, caminho)
         self._sincronizar_indice_fila()
         self.destacar_musica_atual()
 
@@ -475,28 +958,30 @@ class JanelaPrincipal(QMainWindow):
         self._timer.start()
         self.statusBar().showMessage(f"Tocando: {Path(caminho).stem}")
 
-    def _atualizar_info(self, caminho: str) -> None:
-        """Atualiza título, artista e capa da música carregada."""
+    def _atualizar_info_tela(self, tela: dict, caminho: str) -> None:
+        """Atualiza título, artista e capa de uma tela específica."""
         arquivo = Path(caminho)
-        self.titulo_musica.setText(arquivo.stem)
-        self.artista_musica.setText(arquivo.parent.name)
+        tela["titulo_musica"].setText(arquivo.stem)
+        tela["artista_musica"].setText(arquivo.parent.name)
 
-        self.capa.clear()
+        tela["capa"].clear()
         capa = self.player.extrair_capa(caminho)
         if capa is not None and not capa.isNull():
-            self.capa.setPixmap(
+            tela["capa"].setPixmap(
                 capa.scaled(
-                    self.capa.size(),
+                    tela["capa"].size(),
                     Qt.AspectRatioMode.KeepAspectRatio,
                     Qt.TransformationMode.SmoothTransformation,
                 )
             )
         else:
-            self.capa.setText("LILY")
+            tela["capa"].setText("LILY")
 
     def _alternar_reproducao(self) -> None:
         if not self.player.disponivel:
-            self.statusBar().showMessage("python-vlc não encontrado: reprodução indisponível.")
+            self.statusBar().showMessage(
+                "python-vlc não encontrado: reprodução indisponível."
+            )
             return
 
         if self.player.esta_tocando():
@@ -518,9 +1003,13 @@ class JanelaPrincipal(QMainWindow):
     def _parar(self) -> None:
         self.player.parar()
         self._timer.stop()
-        self.barra_progresso.setValue(0)
-        self.tempo_atual.setText("0:00")
-        self.tempo_total.setText("0:00")
+
+        # Todas as telas compartilham o mesmo estado; zera as três barras.
+        for tela in self.telas.values():
+            tela["barra_progresso"].setValue(0)
+            tela["tempo_atual"].setText("0:00")
+            tela["tempo_total"].setText("0:00")
+
         self.statusBar().showMessage("Reprodução parada.")
 
     def _proxima_musica(self) -> None:
@@ -554,16 +1043,26 @@ class JanelaPrincipal(QMainWindow):
         else:
             self._parar()
 
+    def _texto_botao_play(self, nome_tela: str, tocando: bool) -> str:
+        if nome_tela == "Terminal":
+            return "[ PAUSE ]" if tocando else "[ PLAY ]"
+        if nome_tela == "LCD":
+            return "⏸" if tocando else "▶"
+        return "Pausar" if tocando else "Tocar"
+
     def _sincronizar_botao_play(self, tocando: bool) -> None:
-        self.botao_play.setText("Pausar" if tocando else "Tocar")
+        """Mantém o texto do botão play coerente em todas as telas."""
+        for nome, tela in self.telas.items():
+            tela["botao_play"].setText(self._texto_botao_play(nome, tocando))
 
     def _mudar_volume(self, valor: int) -> None:
         self.player.definir_volume(valor)
         self.config.volume = valor
 
     def _buscar_posicao(self) -> None:
+        tela = self.tela_atual
         if self.player.duracao() > 0:
-            self.player.definir_posicao(self.barra_progresso.value() / 1000.0)
+            self.player.definir_posicao(tela["barra_progresso"].value() / 1000.0)
             self._atualizar_progresso()
 
     def _atualizar_progresso(self) -> None:
@@ -572,12 +1071,19 @@ class JanelaPrincipal(QMainWindow):
 
         duracao = self.player.duracao()
         posicao = self.player.posicao()
+        if duracao <= 0:
+            return
 
-        if duracao > 0:
-            if not self.barra_progresso.isSliderDown():
-                self.barra_progresso.setValue(int(posicao / duracao * 1000))
-            self.tempo_atual.setText(self._formatar_tempo(posicao))
-            self.tempo_total.setText(self._formatar_tempo(duracao))
+        valor = int(posicao / duracao * 1000)
+        tempo_atual = self._formatar_tempo(posicao)
+        tempo_total = self._formatar_tempo(duracao)
+
+        for tela in self.telas.values():
+            barra = tela["barra_progresso"]
+            if not barra.isSliderDown():
+                barra.setValue(valor)
+            tela["tempo_atual"].setText(tempo_atual)
+            tela["tempo_total"].setText(tempo_total)
 
     @staticmethod
     def _formatar_tempo(milissegundos: int) -> str:
@@ -603,15 +1109,12 @@ class JanelaPrincipal(QMainWindow):
             self.statusBar().showMessage("A Fila está vazia. Escolha uma playlist.")
             return
 
-        # Usa a música atual do player, mesmo que o índice da Fila esteja
-        # dessincronizado (por exemplo, após trocar de playlist).
         atual = self.player.arquivo_atual
         self.fila = embaralhar_lista(self.fila, atual)
-
-        # Atualiza apenas a lista visual da Fila; Biblioteca e Playlists
-        # permanecem exatamente como estavam.
         self._atualizar_lista_fila()
-        self.abas.setCurrentWidget(self.aba_fila)
+
+        tela = self.tela_atual
+        tela["abas"].setCurrentWidget(tela["aba_fila"])
         self.statusBar().showMessage(
             "Fila embaralhada. Música atual mantida no topo."
             if atual
@@ -619,9 +1122,11 @@ class JanelaPrincipal(QMainWindow):
         )
 
     def _adicionar_a_fila(self) -> None:
-        selecionados = self.lista_biblioteca.selectedItems()
+        selecionados = self.tela_atual["lista_biblioteca"].selectedItems()
         if not selecionados:
-            self.statusBar().showMessage("Selecione uma música na Biblioteca primeiro.")
+            self.statusBar().showMessage(
+                "Selecione uma música na Biblioteca primeiro."
+            )
             return
 
         for item in selecionados:
@@ -630,26 +1135,37 @@ class JanelaPrincipal(QMainWindow):
                 self.fila.append(caminho)
 
         self._atualizar_lista_fila()
-        self.abas.setCurrentWidget(self.aba_fila)
+        tela = self.tela_atual
+        tela["abas"].setCurrentWidget(tela["aba_fila"])
         self.statusBar().showMessage("Música(s) adicionada(s) à Fila.")
 
     def _atualizar_lista_fila(self) -> None:
-        """Recria a lista visual da Fila a partir de self.fila."""
-        self.lista_fila.clear()
+        """Recria a lista visual da Fila da tela visível."""
+        tela = self.tela_atual
+        self._preencher_lista_fila(tela)
+        self._sincronizar_indice_fila()
+        self.destacar_musica_atual()
+
+    def _preencher_lista_fila(self, tela: dict) -> None:
+        """Recria o QListWidget da Fila a partir de self.fila."""
+        tela["lista_fila"].clear()
 
         for caminho in self.fila:
             item = QListWidgetItem(Path(caminho).stem)
             item.setData(Qt.ItemDataRole.UserRole, caminho)
             item.setToolTip(caminho)
-            self.lista_fila.addItem(item)
+            tela["lista_fila"].addItem(item)
 
-        if self.fila:
-            self.rotulo_fila.setText(f"{len(self.fila)} música(s) na Fila")
+        self._atualizar_rotulo_fila(tela)
+
+    @staticmethod
+    def _atualizar_rotulo_fila(tela: dict) -> None:
+        if tela["lista_fila"].count():
+            tela["rotulo_fila"].setText(
+                f"{tela['lista_fila'].count()} música(s) na Fila"
+            )
         else:
-            self.rotulo_fila.setText("A Fila está vazia")
-
-        self._sincronizar_indice_fila()
-        self.destacar_musica_atual()
+            tela["rotulo_fila"].setText("A Fila está vazia")
 
     def _sincronizar_indice_fila(self) -> None:
         """Descobre a posição da música atual dentro da Fila."""
@@ -659,40 +1175,68 @@ class JanelaPrincipal(QMainWindow):
         else:
             self.indice_fila = -1
 
+    def _sincronizar_tela(self, nome_tela: str) -> None:
+        """Atualiza uma tela inteira a partir do estado global."""
+        tela = self.telas[nome_tela]
+
+        self._preencher_lista_biblioteca(tela, self.arquivos_biblioteca)
+        self._atualizar_rotulo_biblioteca(tela)
+        self._atualizar_playlists_tela(tela)
+        self._preencher_lista_fila(tela)
+
+        # Repete a aba que estava aberta (Biblioteca ou Fila) na nova tela.
+        tela["abas"].blockSignals(True)
+        tela["abas"].setCurrentIndex(1 if self.aba_atual == "fila" else 0)
+        tela["abas"].blockSignals(False)
+
+        self._sincronizar_indice_fila()
+        self._destacar_musica_atual_tela(tela)
+        self._sincronizar_botao_play(self.player.esta_tocando())
+        self._atualizar_progresso()
+
+        atual = self.player.arquivo_atual
+        if atual and Path(atual).is_file():
+            self._atualizar_info_tela(tela, atual)
+        else:
+            tela["capa"].clear()
+            tela["capa"].setText("LILY")
+            tela["titulo_musica"].setText("Nenhuma música")
+            tela["artista_musica"].setText("Adicione uma pasta para começar")
+
     def destacar_musica_atual(self) -> None:
-        """Aplica o CSS de destaque ao item da Fila que está tocando.
+        """Aplica o destaque à música atual na Fila da tela visível."""
+        self._destacar_musica_atual_tela(self.tela_atual)
 
-        O destaque é feito com um QLabel sobre o item, usando o seletor
-        `QLabel#musicaTocando` definido em temas.py. Assim o visual da
-        música atual continua válido mesmo quando o usuário seleciona
-        outra linha da lista.
-        """
+    def _destacar_musica_atual_tela(self, tela: dict) -> None:
+        """Versão do destaque que recebe explicitamente uma tela."""
+        lista = tela["lista_fila"]
+
         # Remove o destaque anterior; no máximo um item fica destacado.
-        for linha in range(self.lista_fila.count()):
-            item = self.lista_fila.item(linha)
-            if self.lista_fila.itemWidget(item) is not None:
-                self.lista_fila.removeItemWidget(item)
+        for linha in range(lista.count()):
+            item = lista.item(linha)
+            if lista.itemWidget(item) is not None:
+                lista.removeItemWidget(item)
 
-        if not (0 <= self.indice_fila < self.lista_fila.count()):
+        if not (0 <= self.indice_fila < lista.count()):
             return
 
-        item = self.lista_fila.item(self.indice_fila)
-
+        item = lista.item(self.indice_fila)
         rotulo = QLabel(item.text())
         rotulo.setObjectName("musicaTocando")
         # Deixa os cliques passarem para o QListWidget (duplo clique para tocar).
-        rotulo.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        rotulo.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
+        )
 
-        self.lista_fila.setItemWidget(item, rotulo)
-        # Mantém a música atual visível sem alterar a seleção do usuário.
-        self.lista_fila.scrollToItem(item)
+        lista.setItemWidget(item, rotulo)
+        lista.scrollToItem(item)
 
     def _tocar_item_fila(self, item: QListWidgetItem) -> None:
         caminho = item.data(Qt.ItemDataRole.UserRole)
         if not caminho:
             return
 
-        linha = self.lista_fila.row(item)
+        linha = self.tela_atual["lista_fila"].row(item)
         self._tocar_arquivo(caminho)
 
         # Em caso de músicas repetidas na Fila, respeita a linha clicada.
@@ -725,7 +1269,7 @@ class JanelaPrincipal(QMainWindow):
 
         ultima = self.config.ultima_musica
         if ultima and Path(ultima).is_file() and self.player.carregar(ultima):
-            self._atualizar_info(ultima)
+            self._atualizar_info_tela(self.tela_atual, ultima)
             self.statusBar().showMessage(
                 "Última música carregada. Escolha uma playlist e pressione Tocar."
             )

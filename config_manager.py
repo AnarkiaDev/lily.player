@@ -4,7 +4,7 @@ Gerenciamento das configurações da Lily.
 O arquivo config.json fica ao lado deste módulo e guarda:
 - pastas_musicas: lista de pastas adicionadas pelo usuário;
 - ultima_musica: caminho da última música reproduzida;
-- tema: nome do tema atual ("Matrix" ou "Bocchi");
+- tema: nome do tema atual ("Matrix", "Bocchi" ou "LCD");
 - volume: volume do player (0 a 100).
 """
 
@@ -23,7 +23,7 @@ CONFIG_PADRAO = {
     "volume": 70,
 }
 
-TEMAS_VALIDOS = ("Matrix", "Bocchi")
+TEMAS_VALIDOS = ("Matrix", "Bocchi", "LCD")
 
 
 class ConfigManager:

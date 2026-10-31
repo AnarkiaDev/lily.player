@@ -6,7 +6,8 @@ QStackedWidget:
 
 - Terminal: layout textual, usado pelo tema Matrix.
 - Bocchi: layout com capa grande e botões arredondados, usado pelo tema Bocchi.
-- LCD: layout compacto com capa central e lista reduzida, usado pelo tema LCD.
+- LCD: visor verde-oliva com capa central, listas reduzidas e teclas, usado
+  pelo tema LCD.
 
 A Biblioteca exibe somente as músicas da playlist selecionada. A Fila
 começa vazia e só é preenchida pelo duplo clique em uma música da
@@ -33,6 +34,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSlider,
     QStackedWidget,
+    QStatusBar,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -55,6 +57,27 @@ EXTENSOES_AUDIO = {
     ".opus",
     ".wma",
 }
+
+
+class BarraStatus(QStatusBar):
+    """Barra de status que acompanha a caixa alta do visor LCD."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._caixa_alta = False
+        self._mensagem = ""
+
+    def showMessage(self, mensagem: str, timeout: int = 0) -> None:
+        self._mensagem = str(mensagem)
+        texto = self._mensagem.upper() if self._caixa_alta else self._mensagem
+        super().showMessage(texto, timeout)
+
+    def definir_caixa_alta(self, ativo: bool) -> None:
+        if self._caixa_alta == ativo:
+            return
+        self._caixa_alta = ativo
+        texto = self._mensagem.upper() if ativo else self._mensagem
+        super().showMessage(texto)
 
 
 class JanelaPrincipal(QMainWindow):
@@ -136,130 +159,6 @@ class JanelaPrincipal(QMainWindow):
     }
     """
 
-    # Como o tema LCD ainda não existe em temas.py, esta tela usa um CSS
-    # local de fallback. Se "LCD" for adicionado a TEMAS, o CSS de lá passa
-    # a ser usado automaticamente por aplicar_tema().
-    CSS_LCD = """
-    QMainWindow, QWidget {
-        background-color: #101410;
-        color: #a8ffb8;
-        font-family: "DejaVu Sans Mono", "Consolas", monospace;
-        font-size: 12px;
-    }
-    QFrame#cabecalho {
-        background-color: #1b241b;
-        border: 1px solid #4d664d;
-        border-radius: 0px;
-    }
-    QLabel#capa {
-        background-color: #0a0f0a;
-        border: 4px solid #6f8f6f;
-        border-radius: 0px;
-        color: #a8ffb8;
-    }
-    QLabel#tituloMusica {
-        color: #d4ffd9;
-        font-size: 17px;
-        font-weight: bold;
-    }
-    QLabel#artistaMusica, QLabel#tempo {
-        color: #7fbf8f;
-    }
-    QLabel#tituloPainel, QLabel#rotuloPlaylists {
-        color: #d4ffd9;
-        font-weight: bold;
-    }
-    QLabel#musicaTocando {
-        background-color: #2b4a2b;
-        color: #d4ffd9;
-        border: none;
-        border-radius: 0px;
-    }
-    QPushButton {
-        background-color: #1b241b;
-        color: #a8ffb8;
-        border: 1px solid #6f8f6f;
-        border-radius: 0px;
-        padding: 5px 10px;
-    }
-    QPushButton:hover {
-        background-color: #a8ffb8;
-        color: #101410;
-    }
-    QPushButton:pressed {
-        background-color: #6f8f6f;
-    }
-    QListWidget {
-        background-color: #0a0f0a;
-        color: #a8ffb8;
-        border: 1px solid #4d664d;
-        border-radius: 0px;
-    }
-    QListWidget::item {
-        padding: 2px;
-    }
-    QListWidget::item:selected {
-        background-color: #a8ffb8;
-        color: #101410;
-    }
-    QTabWidget::pane {
-        border: 1px solid #4d664d;
-    }
-    QTabBar::tab {
-        background-color: #1b241b;
-        color: #7fbf8f;
-        border: 1px solid #4d664d;
-        padding: 4px 10px;
-    }
-    QTabBar::tab:selected {
-        background-color: #a8ffb8;
-        color: #101410;
-    }
-    QSlider::groove:horizontal {
-        height: 6px;
-        background-color: #2a3a2a;
-        border: 1px solid #4d664d;
-        border-radius: 0px;
-    }
-    QSlider::sub-page:horizontal {
-        background-color: #a8ffb8;
-        border-radius: 0px;
-    }
-    QSlider::handle:horizontal {
-        background-color: #a8ffb8;
-        width: 10px;
-        margin: -3px 0;
-        border: 1px solid #101410;
-        border-radius: 0px;
-    }
-    QComboBox {
-        background-color: #1b241b;
-        color: #a8ffb8;
-        border: 1px solid #6f8f6f;
-        border-radius: 0px;
-        padding: 4px;
-    }
-    QComboBox QAbstractItemView {
-        background-color: #0a0f0a;
-        color: #a8ffb8;
-        selection-background-color: #a8ffb8;
-        selection-color: #101410;
-    }
-    QStatusBar {
-        background-color: #1b241b;
-        color: #7fbf8f;
-        border-top: 1px solid #4d664d;
-    }
-    QScrollBar:vertical {
-        background-color: #0a0f0a;
-        width: 10px;
-    }
-    QScrollBar::handle:vertical {
-        background-color: #4d664d;
-        min-height: 20px;
-    }
-    """
-
     # Relógio retrô da barra superior. O CSS é anexado ao tema atual para
     # que a cor e a tipografia acompanhem Matrix, Bocchi ou LCD.
     CSS_RELOGIO = {
@@ -290,12 +189,12 @@ class JanelaPrincipal(QMainWindow):
         """,
         "LCD": """
         QLabel#relogio {
-            color: #d4ffd9;
-            background-color: #0a0f0a;
-            border: 1px solid #6f8f6f;
+            color: #000000;
+            background-color: #8bac0f;
+            border: 3px solid #000000;
             border-radius: 0px;
             padding: 3px 8px;
-            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
             font-size: 13px;
             font-weight: bold;
             letter-spacing: 1px;
@@ -357,8 +256,10 @@ class JanelaPrincipal(QMainWindow):
         self.setWindowTitle("Lily")
         self.resize(1050, 760)
         self.setMinimumSize(860, 620)
+        self.setStatusBar(BarraStatus(self))
 
         central = QWidget()
+        central.setObjectName("areaPlayer")
         self.setCentralWidget(central)
 
         raiz = QVBoxLayout(central)
@@ -409,12 +310,7 @@ class JanelaPrincipal(QMainWindow):
 
         rotulo_tema = QLabel("TEMA")
         self.combo_tema = QComboBox()
-        temas = list(TEMAS.keys())
-        # O tema LCD é adicionado aqui para permitir testar a terceira tela
-        # sem alterar temas.py. Se ele já existir em TEMAS, não duplica.
-        if "LCD" not in temas:
-            temas.append("LCD")
-        self.combo_tema.addItems(temas)
+        self.combo_tema.addItems(list(TEMAS.keys()))
         self.combo_tema.setFixedWidth(120)
 
         layout.addWidget(rotulo_volume)
@@ -470,6 +366,9 @@ class JanelaPrincipal(QMainWindow):
 
         tela["barra_progresso"] = QSlider(Qt.Orientation.Horizontal)
         tela["barra_progresso"].setRange(0, 1000)
+        if nome == "LCD":
+            # Espaço para o retângulo preto grosso do visor.
+            tela["barra_progresso"].setFixedHeight(24)
 
         tela["tempo_atual"] = QLabel("0:00")
         tela["tempo_atual"].setObjectName("tempo")
@@ -564,6 +463,11 @@ class JanelaPrincipal(QMainWindow):
         if nome == "LCD":
             return "BIB" if tipo == "biblioteca" else "FILA"
         return "Biblioteca" if tipo == "biblioteca" else "Fila"
+
+    @staticmethod
+    def _texto_visor(tela: dict, texto: str) -> str:
+        """No LCD, todo texto do visor aparece em caixa alta."""
+        return texto.upper() if tela.get("nome") == "LCD" else texto
 
     def _criar_aba_biblioteca(self, tela: dict, nome: str) -> QWidget:
         """Aba somente de consulta com todas as músicas encontradas."""
@@ -733,7 +637,7 @@ class JanelaPrincipal(QMainWindow):
         return pagina
 
     def _criar_tela_lcd(self) -> QWidget:
-        """Layout de monitor antigo: lista em cima, capa central e setinhas."""
+        """Visor LCD: listas compactas, capa central e teclas físicas."""
         tela = self._criar_componentes_tela("LCD")
         pagina = QWidget()
 
@@ -774,7 +678,7 @@ class JanelaPrincipal(QMainWindow):
         raiz.addWidget(topo_widget, 0)
         raiz.addStretch(1)
 
-        # Capa central com borda quadrada (definida em CSS_LCD).
+        # Capa central com borda quadrada (definida em TEMA_LCD).
         tela["capa"].setFixedSize(190, 190)
         raiz.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
         tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -833,28 +737,23 @@ class JanelaPrincipal(QMainWindow):
     def aplicar_tema(self, nome: str | None = None) -> None:
         """Aplica o CSS e troca a tela visível do QStackedWidget.
 
-        Matrix -> Terminal, Bocchi -> Bocchi e LCD -> LCD. Como o tema LCD
-        ainda não existe em temas.py, ele usa CSS_LCD como fallback local.
+        Matrix -> Terminal, Bocchi -> Bocchi e LCD -> LCD.
         """
         nome = nome or self.tema_atual
 
-        if nome in TEMAS:
-            css = obter_tema(nome)
-        elif nome == "LCD":
-            css = self.CSS_LCD
-        else:
+        if nome not in TEMAS:
             nome = "Matrix"
-            css = obter_tema(nome)
+        css = obter_tema(nome)
 
         # O CSS do relógio é anexado ao tema para manter a cor e a
         # tipografia coerentes com Matrix, Bocchi ou LCD.
         self.setStyleSheet(css + self.CSS_RELOGIO.get(nome, ""))
         self.tema_atual = nome
+        self.config.tema = nome
 
-        # O ConfigManager só conhece Matrix e Bocchi. Para não gravar um
-        # valor inválido, o LCD fica apenas como estado de interface.
-        if nome in TEMAS:
-            self.config.tema = nome
+        barra_status = self.statusBar()
+        if isinstance(barra_status, BarraStatus):
+            barra_status.definir_caixa_alta(nome == "LCD")
 
         if hasattr(self, "combo_tema"):
             self.combo_tema.blockSignals(True)
@@ -893,7 +792,7 @@ class JanelaPrincipal(QMainWindow):
         for pasta in self.config.pastas_musicas:
             caminho = Path(pasta)
             nome = caminho.name or str(caminho)
-            item = QListWidgetItem(nome)
+            item = QListWidgetItem(self._texto_visor(tela, nome))
             item.setData(Qt.ItemDataRole.UserRole, pasta)
             item.setToolTip(pasta)
             lista.addItem(item)
@@ -988,7 +887,9 @@ class JanelaPrincipal(QMainWindow):
         tela["lista_biblioteca"].clear()
 
         for caminho in caminhos:
-            item = QListWidgetItem(Path(caminho).stem)
+            item = QListWidgetItem(
+                self._texto_visor(tela, Path(caminho).stem)
+            )
             item.setData(Qt.ItemDataRole.UserRole, caminho)
             item.setToolTip(caminho)
             tela["lista_biblioteca"].addItem(item)
@@ -1008,7 +909,7 @@ class JanelaPrincipal(QMainWindow):
             else:
                 texto = f"{total} música(s) em '{nome}'"
 
-        tela["rotulo_biblioteca"].setText(texto)
+        tela["rotulo_biblioteca"].setText(self._texto_visor(tela, texto))
 
     def _adicionar_pasta(self) -> None:
         pasta = QFileDialog.getExistingDirectory(
@@ -1084,8 +985,12 @@ class JanelaPrincipal(QMainWindow):
     def _atualizar_info_tela(self, tela: dict, caminho: str) -> None:
         """Atualiza título, artista e capa de uma tela específica."""
         arquivo = Path(caminho)
-        tela["titulo_musica"].setText(arquivo.stem)
-        tela["artista_musica"].setText(arquivo.parent.name)
+        tela["titulo_musica"].setText(
+            self._texto_visor(tela, arquivo.stem)
+        )
+        tela["artista_musica"].setText(
+            self._texto_visor(tela, arquivo.parent.name)
+        )
 
         tela["capa"].clear()
         capa = self.player.extrair_capa(caminho)
@@ -1269,21 +1174,21 @@ class JanelaPrincipal(QMainWindow):
         tela["lista_fila"].clear()
 
         for caminho in self.fila:
-            item = QListWidgetItem(Path(caminho).stem)
+            item = QListWidgetItem(
+                self._texto_visor(tela, Path(caminho).stem)
+            )
             item.setData(Qt.ItemDataRole.UserRole, caminho)
             item.setToolTip(caminho)
             tela["lista_fila"].addItem(item)
 
         self._atualizar_rotulo_fila(tela)
 
-    @staticmethod
-    def _atualizar_rotulo_fila(tela: dict) -> None:
+    def _atualizar_rotulo_fila(self, tela: dict) -> None:
         if tela["lista_fila"].count():
-            tela["rotulo_fila"].setText(
-                f"{tela['lista_fila'].count()} música(s) na Fila"
-            )
+            texto = f"{tela['lista_fila'].count()} música(s) na Fila"
         else:
-            tela["rotulo_fila"].setText("A Fila está vazia")
+            texto = "A Fila está vazia"
+        tela["rotulo_fila"].setText(self._texto_visor(tela, texto))
 
     def _sincronizar_indice_fila(self) -> None:
         """Descobre a posição da música atual dentro da Fila."""
@@ -1318,8 +1223,12 @@ class JanelaPrincipal(QMainWindow):
         else:
             tela["capa"].clear()
             tela["capa"].setText("LILY")
-            tela["titulo_musica"].setText("Nenhuma música")
-            tela["artista_musica"].setText("Adicione uma pasta para começar")
+            tela["titulo_musica"].setText(
+                self._texto_visor(tela, "Nenhuma música")
+            )
+            tela["artista_musica"].setText(
+                self._texto_visor(tela, "Adicione uma pasta para começar")
+            )
 
     def destacar_musica_atual(self) -> None:
         """Aplica o destaque à música atual na Fila da tela visível."""

@@ -8,9 +8,11 @@ QStackedWidget:
 - Bocchi: layout com capa grande e botões arredondados, usado pelo tema Bocchi.
 - LCD: layout compacto com capa central e lista reduzida, usado pelo tema LCD.
 
-A Biblioteca apenas exibe todas as músicas encontradas. A Fila é a lista
-ativa: é nela que as playlists são carregadas, que a reprodução acontece
-e que o embaralhamento é aplicado.
+A Biblioteca exibe somente as músicas da playlist selecionada. A Fila
+começa vazia e só é preenchida pelo duplo clique em uma música da
+Biblioteca: nesse momento todas as músicas da playlist são embaralhadas,
+a música clicada vai para o topo e a reprodução começa. O botão
+"Embaralhar" reordena apenas a Fila, preservando a música atual no topo.
 
 A lógica de reprodução fica em player_vlc.py e a de configuração em
 config_manager.py; aqui apenas conectamos as duas coisas à interface.
@@ -267,6 +269,11 @@ class JanelaPrincipal(QMainWindow):
         # Estado da aplicação.
         self.config = ConfigManager()
         self.player = PlayerVLC(self)
+
+        # A Biblioteca é uma vitrine: guarda apenas as músicas da playlist
+        # selecionada no painel esquerdo. A Fila é a lista de ação e começa
+        # vazia; ela só é preenchida pelo duplo clique na Biblioteca.
+        self.playlist_selecionada: str | None = None
         self.arquivos_biblioteca: list[str] = []
         self.fila: list[str] = []
         self.indice_fila = -1
@@ -380,7 +387,7 @@ class JanelaPrincipal(QMainWindow):
 
         tela["lista_playlists"] = QListWidget()
         tela["lista_playlists"].setToolTip(
-            "Clique em uma pasta para carregar as músicas na Fila."
+            "Clique em uma pasta para carregar as músicas na Biblioteca."
         )
         tela["botao_adicionar_pasta"] = QPushButton(
             self._texto_auxiliar(nome, "adicionar_pasta")
@@ -459,17 +466,14 @@ class JanelaPrincipal(QMainWindow):
         textos = {
             "Terminal": {
                 "adicionar_pasta": "[ ADD FOLDER ]",
-                "adicionar_fila": "[ QUEUE ]",
                 "limpar_fila": "[ CLEAR ]",
             },
             "Bocchi": {
                 "adicionar_pasta": "Adicionar pasta",
-                "adicionar_fila": "Adicionar à fila",
                 "limpar_fila": "Limpar fila",
             },
             "LCD": {
                 "adicionar_pasta": "+ PASTA",
-                "adicionar_fila": "+ FILA",
                 "limpar_fila": "LIMPAR",
             },
         }
@@ -503,23 +507,19 @@ class JanelaPrincipal(QMainWindow):
         layout.setSpacing(6)
 
         barra = QHBoxLayout()
-        tela["rotulo_biblioteca"] = QLabel("Nenhuma música encontrada")
+        tela["rotulo_biblioteca"] = QLabel("Selecione uma playlist")
         tela["rotulo_biblioteca"].setObjectName("artistaMusica")
-
-        # A biblioteca não toca diretamente: o usuário envia a seleção
-        # para a Fila.
-        tela["botao_adicionar_fila"] = QPushButton(
-            self._texto_auxiliar(nome, "adicionar_fila")
+        tela["rotulo_biblioteca"].setToolTip(
+            "A Biblioteca mostra apenas as músicas da playlist selecionada."
         )
-        self._configurar_botao_auxiliar(tela["botao_adicionar_fila"], nome)
 
         barra.addWidget(tela["rotulo_biblioteca"])
         barra.addStretch()
-        barra.addWidget(tela["botao_adicionar_fila"])
 
         tela["lista_biblioteca"] = QListWidget()
         tela["lista_biblioteca"].setToolTip(
-            "Clique duas vezes para adicionar a música à Fila."
+            "Duplo clique toca a playlist inteira embaralhada, "
+            "começando por esta música."
         )
 
         layout.addLayout(barra)
@@ -527,7 +527,7 @@ class JanelaPrincipal(QMainWindow):
         return pagina
 
     def _criar_aba_fila(self, tela: dict, nome: str) -> QWidget:
-        """Aba com a lista ativa de reprodução (playlist carregada)."""
+        """Aba com a Fila de reprodução, preenchida pelo duplo clique."""
         pagina = QWidget()
         layout = QVBoxLayout(pagina)
         layout.setContentsMargins(8, 8, 8, 8)
@@ -736,14 +736,13 @@ class JanelaPrincipal(QMainWindow):
             tela["botao_embaralhar"].clicked.connect(self._embaralhar)
 
             tela["botao_adicionar_pasta"].clicked.connect(self._adicionar_pasta)
-            tela["botao_adicionar_fila"].clicked.connect(self._adicionar_a_fila)
             tela["botao_limpar_fila"].clicked.connect(self._limpar_fila)
 
             tela["lista_playlists"].itemClicked.connect(
-                self._carregar_playlist_na_fila
+                self._selecionar_playlist
             )
             tela["lista_biblioteca"].itemDoubleClicked.connect(
-                self._adicionar_item_biblioteca_a_fila
+                self._tocar_playlist_embaralhada
             )
             tela["lista_fila"].itemDoubleClicked.connect(self._tocar_item_fila)
 
@@ -820,7 +819,8 @@ class JanelaPrincipal(QMainWindow):
         self._atualizar_playlists_tela(self.tela_atual)
 
     def _atualizar_playlists_tela(self, tela: dict) -> None:
-        tela["lista_playlists"].clear()
+        lista = tela["lista_playlists"]
+        lista.clear()
 
         for pasta in self.config.pastas_musicas:
             caminho = Path(pasta)
@@ -828,29 +828,66 @@ class JanelaPrincipal(QMainWindow):
             item = QListWidgetItem(nome)
             item.setData(Qt.ItemDataRole.UserRole, pasta)
             item.setToolTip(pasta)
-            tela["lista_playlists"].addItem(item)
+            lista.addItem(item)
 
-    def _carregar_playlist_na_fila(self, item: QListWidgetItem) -> None:
-        """Limpa a Fila e coloca nela todas as músicas da pasta clicada."""
+        self._selecionar_playlist_na_lista(tela, self.playlist_selecionada)
+
+    def _selecionar_playlist_na_lista(
+        self,
+        tela: dict,
+        pasta: str | None,
+    ) -> None:
+        """Marca visualmente a playlist selecionada no painel esquerdo."""
+        lista = tela["lista_playlists"]
+
+        if not pasta:
+            lista.clearSelection()
+            return
+
+        for linha in range(lista.count()):
+            item = lista.item(linha)
+            if item.data(Qt.ItemDataRole.UserRole) == pasta:
+                lista.setCurrentItem(item)
+                return
+
+        lista.clearSelection()
+
+    def _selecionar_playlist(self, item: QListWidgetItem) -> None:
+        """Clique no painel esquerdo: carrega a playlist na Biblioteca."""
         pasta = item.data(Qt.ItemDataRole.UserRole)
         if not pasta:
             return
 
-        musicas = self._buscar_musicas_na_pasta(pasta)
-        self.fila = musicas
-        self.indice_fila = -1
-        self._atualizar_lista_fila()
+        self._carregar_playlist(pasta)
 
-        tela = self.tela_atual
-        tela["abas"].setCurrentWidget(tela["aba_fila"])
+    def _carregar_playlist(self, pasta: str | Path) -> None:
+        """Atualiza a Biblioteca com as músicas da playlist escolhida.
 
-        nome = Path(pasta).name or str(pasta)
+        A Fila não é alterada: ela só recebe músicas pelo duplo clique na
+        Biblioteca. Ao trocar de playlist, a Biblioteca é limpa e recriada
+        somente com as músicas da nova pasta.
+        """
+        caminho = str(pasta)
+        musicas = self._buscar_musicas_na_pasta(caminho)
+
+        self.playlist_selecionada = caminho
+        self.arquivos_biblioteca = musicas
+
+        for tela in self.telas.values():
+            self._selecionar_playlist_na_lista(tela, caminho)
+            self._preencher_lista_biblioteca(tela, musicas)
+            self._atualizar_rotulo_biblioteca(tela)
+
+        nome = Path(caminho).name or caminho
         if musicas:
             self.statusBar().showMessage(
-                f"Playlist '{nome}' carregada na Fila ({len(musicas)} música(s))."
+                f"Playlist '{nome}' carregada na Biblioteca "
+                f"({len(musicas)} música(s))."
             )
         else:
-            self.statusBar().showMessage(f"A playlist '{nome}' não contém músicas.")
+            self.statusBar().showMessage(
+                f"A playlist '{nome}' não contém músicas."
+            )
 
     # ------------------------------------------------------------------
     # Biblioteca (somente exibição)
@@ -868,20 +905,15 @@ class JanelaPrincipal(QMainWindow):
             if arquivo.suffix.lower() in EXTENSOES_AUDIO
         ]
 
-    def _carregar_biblioteca(self) -> None:
-        """Varre as pastas salvas e exibe todas as músicas encontradas."""
-        encontrados: list[str] = []
-        vistos: set[str] = set()
+    def _limpar_biblioteca(self) -> None:
+        """Esvazia a Biblioteca quando nenhuma playlist está selecionada."""
+        self.playlist_selecionada = None
+        self.arquivos_biblioteca = []
 
-        for pasta in self.config.pastas_musicas:
-            for caminho in self._buscar_musicas_na_pasta(pasta):
-                if caminho not in vistos:
-                    vistos.add(caminho)
-                    encontrados.append(caminho)
-
-        tela = self.tela_atual
-        self._preencher_lista_biblioteca(tela, encontrados)
-        self._atualizar_rotulo_biblioteca(tela)
+        for tela in self.telas.values():
+            self._selecionar_playlist_na_lista(tela, None)
+            self._preencher_lista_biblioteca(tela, [])
+            self._atualizar_rotulo_biblioteca(tela)
 
     def _preencher_lista_biblioteca(self, tela: dict, caminhos: list[str]) -> None:
         """Recria a lista da Biblioteca de uma tela a partir dos caminhos."""
@@ -893,17 +925,22 @@ class JanelaPrincipal(QMainWindow):
             item.setToolTip(caminho)
             tela["lista_biblioteca"].addItem(item)
 
-        self.arquivos_biblioteca = list(caminhos)
-
-    @staticmethod
-    def _atualizar_rotulo_biblioteca(tela: dict) -> None:
+    def _atualizar_rotulo_biblioteca(self, tela: dict) -> None:
         total = tela["lista_biblioteca"].count()
-        if total == 0:
-            tela["rotulo_biblioteca"].setText("Nenhuma música encontrada")
+
+        if not self.playlist_selecionada:
+            texto = "Selecione uma playlist no painel esquerdo"
         else:
-            tela["rotulo_biblioteca"].setText(
-                f"{total} música(s) encontradas nas pastas salvas"
+            nome = (
+                Path(self.playlist_selecionada).name
+                or self.playlist_selecionada
             )
+            if total == 0:
+                texto = f"'{nome}' não contém músicas"
+            else:
+                texto = f"{total} música(s) em '{nome}'"
+
+        tela["rotulo_biblioteca"].setText(texto)
 
     def _adicionar_pasta(self) -> None:
         pasta = QFileDialog.getExistingDirectory(
@@ -915,23 +952,41 @@ class JanelaPrincipal(QMainWindow):
             return
 
         if self.config.adicionar_pasta(pasta):
-            self._carregar_biblioteca()
             self._atualizar_playlists()
-            self.statusBar().showMessage("Pasta adicionada às playlists.")
+            self._carregar_playlist(pasta)
         else:
             self.statusBar().showMessage("Essa pasta já está nas playlists.")
 
-    def _adicionar_item_biblioteca_a_fila(self, item: QListWidgetItem) -> None:
-        """Duplo clique na Biblioteca envia a música para a Fila, sem tocar."""
+    def _tocar_playlist_embaralhada(self, item: QListWidgetItem) -> None:
+        """Duplo clique na Biblioteca: toca a playlist atual embaralhada.
+
+        A música clicada é forçada para a posição 0 da Fila; as demais
+        músicas da playlist são embaralhadas. A Biblioteca não é alterada.
+        """
         caminho = item.data(Qt.ItemDataRole.UserRole)
         if not caminho:
             return
 
-        self.fila.append(caminho)
+        if not self.playlist_selecionada:
+            self.statusBar().showMessage(
+                "Selecione uma playlist no painel esquerdo primeiro."
+            )
+            return
+
+        musicas = list(self.arquivos_biblioteca)
+        if caminho not in musicas:
+            self.statusBar().showMessage(
+                "Essa música não pertence à playlist selecionada."
+            )
+            return
+
+        self.fila = embaralhar_lista(musicas, caminho)
+        self.indice_fila = 0
         self._atualizar_lista_fila()
+
         tela = self.tela_atual
         tela["abas"].setCurrentWidget(tela["aba_fila"])
-        self.statusBar().showMessage(f"'{Path(caminho).stem}' adicionada à Fila.")
+        self._tocar_arquivo(caminho)
 
     # ------------------------------------------------------------------
     # Reprodução
@@ -986,19 +1041,22 @@ class JanelaPrincipal(QMainWindow):
 
         if self.player.esta_tocando():
             self.player.pausar()
-        elif self.fila:
-            # A Fila é a fonte de reprodução. Se a música atual não pertence
-            # a ela (por exemplo, ao trocar de playlist), começa pela primeira.
-            if self.indice_fila >= 0 and self.player.arquivo_atual:
-                self.player.retomar()
-                self._timer.start()
-            else:
-                self._tocar_arquivo(self.fila[0])
-        elif self.player.arquivo_atual:
+            return
+
+        if not self.fila:
+            self.statusBar().showMessage(
+                "A Fila está vazia. Dê duplo clique em uma música da Biblioteca."
+            )
+            return
+
+        # A Fila é a única fonte de reprodução. Só retoma se a música atual
+        # realmente pertence a ela; caso contrário, começa pela primeira.
+        atual = self.player.arquivo_atual
+        if self.indice_fila >= 0 and atual in self.fila:
             self.player.retomar()
             self._timer.start()
         else:
-            self.statusBar().showMessage("Escolha uma playlist no painel lateral.")
+            self._tocar_arquivo(self.fila[0])
 
     def _parar(self) -> None:
         self.player.parar()
@@ -1014,7 +1072,9 @@ class JanelaPrincipal(QMainWindow):
 
     def _proxima_musica(self) -> None:
         if not self.fila:
-            self.statusBar().showMessage("A Fila está vazia. Escolha uma playlist.")
+            self.statusBar().showMessage(
+                "A Fila está vazia. Dê duplo clique em uma música da Biblioteca."
+            )
             return
 
         if self.indice_fila < 0:
@@ -1026,7 +1086,9 @@ class JanelaPrincipal(QMainWindow):
 
     def _musica_anterior(self) -> None:
         if not self.fila:
-            self.statusBar().showMessage("A Fila está vazia. Escolha uma playlist.")
+            self.statusBar().showMessage(
+                "A Fila está vazia. Dê duplo clique em uma música da Biblioteca."
+            )
             return
 
         if self.indice_fila <= 0:
@@ -1102,14 +1164,20 @@ class JanelaPrincipal(QMainWindow):
     def _embaralhar(self) -> None:
         """Embaralha SOMENTE a Fila, mantendo a música atual no topo.
 
-        A Biblioteca e o painel de Playlists não são alterados. A música
-        carregada no player é sempre preservada na posição 0 da Fila.
+        A Biblioteca e o painel de Playlists não são alterados. Se a música
+        atual pertence à Fila, ela é preservada na posição 0. Se não
+        pertence, a Fila é apenas reordenada: nenhuma música é adicionada.
         """
         if not self.fila:
-            self.statusBar().showMessage("A Fila está vazia. Escolha uma playlist.")
+            self.statusBar().showMessage(
+                "A Fila está vazia. Dê duplo clique em uma música da Biblioteca."
+            )
             return
 
         atual = self.player.arquivo_atual
+        if atual not in self.fila:
+            atual = None
+
         self.fila = embaralhar_lista(self.fila, atual)
         self._atualizar_lista_fila()
 
@@ -1120,24 +1188,6 @@ class JanelaPrincipal(QMainWindow):
             if atual
             else "Fila embaralhada."
         )
-
-    def _adicionar_a_fila(self) -> None:
-        selecionados = self.tela_atual["lista_biblioteca"].selectedItems()
-        if not selecionados:
-            self.statusBar().showMessage(
-                "Selecione uma música na Biblioteca primeiro."
-            )
-            return
-
-        for item in selecionados:
-            caminho = item.data(Qt.ItemDataRole.UserRole)
-            if caminho:
-                self.fila.append(caminho)
-
-        self._atualizar_lista_fila()
-        tela = self.tela_atual
-        tela["abas"].setCurrentWidget(tela["aba_fila"])
-        self.statusBar().showMessage("Música(s) adicionada(s) à Fila.")
 
     def _atualizar_lista_fila(self) -> None:
         """Recria a lista visual da Fila da tela visível."""
@@ -1265,13 +1315,20 @@ class JanelaPrincipal(QMainWindow):
         self.combo_tema.blockSignals(False)
 
         self._atualizar_playlists()
-        self._carregar_biblioteca()
+
+        # A Fila sempre começa vazia. A Biblioteca inicia na primeira
+        # playlist disponível, mas isso não carrega nada na Fila.
+        if self.config.pastas_musicas:
+            self._carregar_playlist(self.config.pastas_musicas[0])
+        else:
+            self._limpar_biblioteca()
 
         ultima = self.config.ultima_musica
         if ultima and Path(ultima).is_file() and self.player.carregar(ultima):
             self._atualizar_info_tela(self.tela_atual, ultima)
             self.statusBar().showMessage(
-                "Última música carregada. Escolha uma playlist e pressione Tocar."
+                "Última música carregada. Dê duplo clique na Biblioteca "
+                "para montar a Fila e tocar."
             )
 
         if not self.player.disponivel:

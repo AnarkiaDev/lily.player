@@ -20,7 +20,7 @@ config_manager.py; aqui apenas conectamos as duas coisas à interface.
 
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import QDateTime, Qt, QTimer
 from PyQt6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -260,6 +260,49 @@ class JanelaPrincipal(QMainWindow):
     }
     """
 
+    # Relógio retrô da barra superior. O CSS é anexado ao tema atual para
+    # que a cor e a tipografia acompanhem Matrix, Bocchi ou LCD.
+    CSS_RELOGIO = {
+        "Matrix": """
+        QLabel#relogio {
+            color: #00ff41;
+            background-color: #050505;
+            border: 1px solid #003b0f;
+            border-radius: 3px;
+            padding: 3px 8px;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        """,
+        "Bocchi": """
+        QLabel#relogio {
+            color: #ff9ecb;
+            background-color: #241521;
+            border: 1px solid #ff9ecb;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-family: "DejaVu Sans", "Segoe UI", sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        """,
+        "LCD": """
+        QLabel#relogio {
+            color: #d4ffd9;
+            background-color: #0a0f0a;
+            border: 1px solid #6f8f6f;
+            border-radius: 0px;
+            padding: 3px 8px;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        """,
+    }
+
     # ------------------------------------------------------------------
     # Inicialização
     # ------------------------------------------------------------------
@@ -290,7 +333,14 @@ class JanelaPrincipal(QMainWindow):
         self._timer.setInterval(500)
         self._timer.timeout.connect(self._atualizar_progresso)
 
+        # Atualiza o relógio da barra superior a cada segundo.
+        self._relogio_timer = QTimer(self)
+        self._relogio_timer.setInterval(1000)
+        self._relogio_timer.timeout.connect(self._atualizar_relogio)
+
         self._montar_interface()
+        self._atualizar_relogio()
+        self._relogio_timer.start()
         self._conectar_sinais()
         self.aplicar_tema(self.config.tema)
         self._restaurar_estado()
@@ -315,7 +365,8 @@ class JanelaPrincipal(QMainWindow):
         raiz.setContentsMargins(12, 12, 12, 12)
         raiz.setSpacing(10)
 
-        # A barra superior (volume e tema) é compartilhada pelas três telas.
+        # A barra superior (relógio, volume e tema) é compartilhada pelas
+        # três telas.
         raiz.addWidget(self._criar_barra_superior())
 
         # O restante da janela muda de layout conforme o tema.
@@ -328,7 +379,7 @@ class JanelaPrincipal(QMainWindow):
         self.statusBar().showMessage("Pronto.")
 
     def _criar_barra_superior(self) -> QFrame:
-        """Barra fixa com volume e seletor de tema."""
+        """Barra fixa com relógio, volume e seletor de tema."""
         barra = QFrame()
         barra.setObjectName("cabecalho")
 
@@ -342,6 +393,13 @@ class JanelaPrincipal(QMainWindow):
         fonte.setBold(True)
         logo.setFont(fonte)
         layout.addWidget(logo)
+        layout.addSpacing(16)
+
+        self.relogio = QLabel()
+        self.relogio.setObjectName("relogio")
+        self.relogio.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+        self.relogio.setToolTip("Data e hora atuais")
+        layout.addWidget(self.relogio)
         layout.addStretch()
 
         rotulo_volume = QLabel("VOL")
@@ -365,6 +423,14 @@ class JanelaPrincipal(QMainWindow):
         layout.addWidget(rotulo_tema)
         layout.addWidget(self.combo_tema)
         return barra
+
+    def _atualizar_relogio(self) -> None:
+        """Atualiza o relógio no formato retrô [ SÁB, 31/10 - 15:30:00 ]."""
+        dias_semana = ("SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM")
+        agora = QDateTime.currentDateTime()
+        dia_semana = dias_semana[agora.date().dayOfWeek() - 1]
+        data_hora = agora.toString("dd/MM - HH:mm:ss")
+        self.relogio.setText(f"[ {dia_semana}, {data_hora} ]")
 
     # ------------------------------------------------------------------
     # Componentes comuns às três telas
@@ -780,7 +846,9 @@ class JanelaPrincipal(QMainWindow):
             nome = "Matrix"
             css = obter_tema(nome)
 
-        self.setStyleSheet(css)
+        # O CSS do relógio é anexado ao tema para manter a cor e a
+        # tipografia coerentes com Matrix, Bocchi ou LCD.
+        self.setStyleSheet(css + self.CSS_RELOGIO.get(nome, ""))
         self.tema_atual = nome
 
         # O ConfigManager só conhece Matrix e Bocchi. Para não gravar um

@@ -21,7 +21,7 @@ config_manager.py; aqui apenas conectamos as duas coisas à interface.
 
 from pathlib import Path
 
-from PyQt6.QtCore import QDateTime, Qt, QTimer
+from PyQt6.QtCore import QDateTime, QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -78,6 +78,310 @@ class BarraStatus(QStatusBar):
         self._caixa_alta = ativo
         texto = self._mensagem.upper() if ativo else self._mensagem
         super().showMessage(texto)
+
+
+class MiniPlayer(QWidget):
+    """Janela compacta e flutuante com capa, título e controles.
+
+    O clique no fundo (ou na capa/título) restaura a janela principal. Os
+    botões internos continuam funcionando normalmente, pois aceitam o
+    clique antes que ele chegue ao MiniPlayer.
+    """
+
+    clicado = pyqtSignal()
+
+    CSS_TEMAS = {
+        "Matrix": """
+        QFrame#miniContainer {
+            background-color: #050505;
+            border: 2px solid #00ff41;
+            border-radius: 18px;
+        }
+        QLabel#miniCapa {
+            background-color: #071007;
+            border: 1px solid #00ff41;
+            border-radius: 0px;
+            color: #00ff41;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #00ff41;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #000000;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            border-radius: 6px;
+            padding: 0px;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #00ff41;
+            color: #000000;
+        }
+        QPushButton:pressed {
+            background-color: #00a82b;
+            color: #000000;
+        }
+        """,
+        "Bocchi": """
+        QFrame#miniContainer {
+            background-color: #241521;
+            border: 2px solid #ff9ecb;
+            border-radius: 18px;
+        }
+        QLabel#miniCapa {
+            background-color: #2e1a27;
+            border: 1px solid #ff9ecb;
+            border-radius: 0px;
+            color: #ff9ecb;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #ffe3ef;
+            font-family: "DejaVu Sans", "Segoe UI", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #2a1a24;
+            color: #ffe3ef;
+            border: 1px solid #ff9ecb;
+            border-radius: 8px;
+            padding: 0px;
+            font-family: "DejaVu Sans", "Segoe UI", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #ff9ecb;
+            color: #1b1118;
+        }
+        QPushButton:pressed {
+            background-color: #e57cb2;
+            color: #1b1118;
+        }
+        """,
+        "LCD": """
+        QFrame#miniContainer {
+            background-color: #8bac0f;
+            border: 4px solid #000000;
+            border-radius: 18px;
+        }
+        QLabel#miniCapa {
+            background-color: #8bac0f;
+            border: 4px solid #000000;
+            border-radius: 0px;
+            color: #000000;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #000000;
+            font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #8bac0f;
+            color: #000000;
+            border: 4px solid #000000;
+            border-radius: 0px;
+            padding: 0px;
+            font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #9cbe1a;
+            color: #000000;
+        }
+        QPushButton:pressed {
+            background-color: #78970d;
+            color: #000000;
+        }
+        """,
+    }
+
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowFlags(
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setFixedSize(380, 120)
+        self.setWindowTitle("Lily MiniPlayer")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setToolTip("Clique no fundo para restaurar a janela principal")
+
+        self._tema_atual = "Matrix"
+        self._titulo_completo = "Nenhuma música"
+        self._arrastando = False
+        self._arrastou = False
+        self._posicao_global = None
+        self._posicao_janela = None
+
+        self._container = QFrame()
+        self._container.setObjectName("miniContainer")
+        layout = QHBoxLayout(self._container)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(12)
+
+        self.capa = QLabel("LILY")
+        self.capa.setObjectName("miniCapa")
+        self.capa.setFixedSize(84, 84)
+        self.capa.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.capa.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
+        )
+        layout.addWidget(self.capa)
+
+        direita = QVBoxLayout()
+        direita.setSpacing(6)
+
+        self.titulo = QLabel(self._titulo_completo)
+        self.titulo.setObjectName("miniTitulo")
+        self.titulo.setToolTip(self._titulo_completo)
+        self.titulo.setFixedWidth(240)
+        self.titulo.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
+        )
+        direita.addWidget(self.titulo)
+        direita.addStretch()
+
+        controles = QHBoxLayout()
+        controles.setSpacing(8)
+
+        self.botao_anterior = QPushButton("◀◀")
+        self.botao_play = QPushButton("▶")
+        self.botao_proxima = QPushButton("▶▶")
+
+        for botao, dica in (
+            (self.botao_anterior, "Música anterior"),
+            (self.botao_play, "Tocar/Pausar"),
+            (self.botao_proxima, "Próxima música"),
+        ):
+            botao.setToolTip(dica)
+            botao.setCursor(Qt.CursorShape.PointingHandCursor)
+            botao.setFixedSize(48, 30)
+            controles.addWidget(botao)
+
+        controles.addStretch()
+        direita.addLayout(controles)
+        layout.addLayout(direita, 1)
+
+        raiz = QVBoxLayout(self)
+        raiz.setContentsMargins(0, 0, 0, 0)
+        raiz.addWidget(self._container)
+
+        self.aplicar_tema("Matrix")
+        self._atualizar_titulo()
+
+    def aplicar_tema(self, nome: str) -> None:
+        """Aplica ao MiniPlayer as cores e a tipografia do tema atual."""
+        if nome not in self.CSS_TEMAS:
+            nome = "Matrix"
+        self._tema_atual = nome
+        self.setStyleSheet(self.CSS_TEMAS[nome])
+        self._atualizar_titulo()
+
+    def definir_musica(self, titulo: str, capa=None) -> None:
+        """Atualiza a capa e o título exibidos no MiniPlayer."""
+        self._titulo_completo = titulo or "Nenhuma música"
+        self._atualizar_titulo()
+
+        if capa is not None and not capa.isNull():
+            self.capa.clear()
+            self.capa.setPixmap(
+                capa.scaled(
+                    self.capa.size(),
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
+        else:
+            self.capa.clear()
+            self.capa.setText("LILY")
+
+    def definir_tocando(self, tocando: bool) -> None:
+        """Sincroniza o símbolo e a dica do botão Play/Pause."""
+        self.botao_play.setText("⏸" if tocando else "▶")
+        self.botao_play.setToolTip("Pausar" if tocando else "Tocar")
+
+    def _atualizar_titulo(self) -> None:
+        texto = self._titulo_completo
+        if self._tema_atual == "LCD":
+            texto = texto.upper()
+
+        largura = max(0, self.titulo.width() - 4)
+        texto = self.titulo.fontMetrics().elidedText(
+            texto,
+            Qt.TextElideMode.ElideRight,
+            largura,
+        )
+        self.titulo.setText(texto)
+        self.titulo.setToolTip(self._titulo_completo)
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._atualizar_titulo()
+
+    def mousePressEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._arrastando = True
+            self._arrastou = False
+            self._posicao_global = event.globalPosition().toPoint()
+            self._posicao_janela = self.pos()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:
+        if (
+            self._arrastando
+            and self._posicao_global is not None
+            and self._posicao_janela is not None
+            and event.buttons() & Qt.MouseButton.LeftButton
+        ):
+            delta = event.globalPosition().toPoint() - self._posicao_global
+            if delta.manhattanLength() > 3:
+                self._arrastou = True
+            self.move(self._posicao_janela + delta)
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if (
+            event.button() == Qt.MouseButton.LeftButton
+            and self._arrastando
+        ):
+            self._arrastando = False
+            arrastou = self._arrastou
+            self._arrastou = False
+            self._posicao_global = None
+            self._posicao_janela = None
+            event.accept()
+
+            # Um clique curto restaura a janela principal; um arrasto move
+            # o MiniPlayer sem fechá-lo.
+            if not arrastou:
+                self.clicado.emit()
+            return
+        super().mouseReleaseEvent(event)
 
 
 class JanelaPrincipal(QMainWindow):
@@ -241,6 +545,15 @@ class JanelaPrincipal(QMainWindow):
         self._atualizar_relogio()
         self._relogio_timer.start()
         self._conectar_sinais()
+
+        # O MiniPlayer é uma janela independente, sem parent, para poder
+        # continuar visível enquanto a janela principal está oculta.
+        self.miniplayer = MiniPlayer()
+        self.miniplayer.botao_anterior.clicked.connect(self._musica_anterior)
+        self.miniplayer.botao_play.clicked.connect(self._alternar_reproducao)
+        self.miniplayer.botao_proxima.clicked.connect(self._proxima_musica)
+        self.miniplayer.clicado.connect(self._restaurar_janela_principal)
+
         self.aplicar_tema(self.config.tema)
         self._restaurar_estado()
 
@@ -313,11 +626,19 @@ class JanelaPrincipal(QMainWindow):
         self.combo_tema.addItems(list(TEMAS.keys()))
         self.combo_tema.setFixedWidth(120)
 
+        self.botao_minimizar = QPushButton("MINIMIZAR")
+        self.botao_minimizar.setToolTip(
+            "Ocultar a janela principal e abrir o MiniPlayer"
+        )
+        self.botao_minimizar.setCursor(Qt.CursorShape.PointingHandCursor)
+
         layout.addWidget(rotulo_volume)
         layout.addWidget(self.barra_volume)
         layout.addSpacing(12)
         layout.addWidget(rotulo_tema)
         layout.addWidget(self.combo_tema)
+        layout.addSpacing(4)
+        layout.addWidget(self.botao_minimizar)
         return barra
 
     def _atualizar_relogio(self) -> None:
@@ -722,6 +1043,7 @@ class JanelaPrincipal(QMainWindow):
         self.barra_volume.valueChanged.connect(self._mudar_volume)
         self.barra_volume.sliderReleased.connect(self.config.salvar)
         self.combo_tema.currentTextChanged.connect(self._mudar_tema)
+        self.botao_minimizar.clicked.connect(self._abrir_miniplayer)
 
         self.player.estado_alterado.connect(self._sincronizar_botao_play)
         self.player.fim_musica.connect(self._ao_fim_musica)
@@ -750,6 +1072,9 @@ class JanelaPrincipal(QMainWindow):
         self.setStyleSheet(css + self.CSS_RELOGIO.get(nome, ""))
         self.tema_atual = nome
         self.config.tema = nome
+
+        if hasattr(self, "miniplayer"):
+            self.miniplayer.aplicar_tema(nome)
 
         barra_status = self.statusBar()
         if isinstance(barra_status, BarraStatus):
@@ -1005,6 +1330,9 @@ class JanelaPrincipal(QMainWindow):
         else:
             tela["capa"].setText("LILY")
 
+        if hasattr(self, "miniplayer"):
+            self.miniplayer.definir_musica(arquivo.stem, capa)
+
     def _alternar_reproducao(self) -> None:
         if not self.player.disponivel:
             self.statusBar().showMessage(
@@ -1089,6 +1417,9 @@ class JanelaPrincipal(QMainWindow):
         """Mantém o texto do botão play coerente em todas as telas."""
         for nome, tela in self.telas.items():
             tela["botao_play"].setText(self._texto_botao_play(nome, tocando))
+
+        if hasattr(self, "miniplayer"):
+            self.miniplayer.definir_tocando(tocando)
 
     def _mudar_volume(self, valor: int) -> None:
         self.player.definir_volume(valor)
@@ -1278,6 +1609,62 @@ class JanelaPrincipal(QMainWindow):
         self.statusBar().showMessage("Fila limpa.")
 
     # ------------------------------------------------------------------
+    # MiniPlayer e minimização
+    # ------------------------------------------------------------------
+    def _posicionar_miniplayer(self) -> None:
+        """Coloca o MiniPlayer no canto inferior direito da janela."""
+        tela = self.screen()
+        if tela is None:
+            return
+
+        area = tela.availableGeometry()
+        geometria = self.frameGeometry()
+        margem = 12
+
+        x = min(
+            geometria.right() - self.miniplayer.width(),
+            area.right() - self.miniplayer.width() - margem,
+        )
+        y = min(
+            geometria.bottom() - self.miniplayer.height(),
+            area.bottom() - self.miniplayer.height() - margem,
+        )
+        x = max(area.left() + margem, x)
+        y = max(area.top() + margem, y)
+        self.miniplayer.move(x, y)
+
+    def _abrir_miniplayer(self) -> None:
+        """Oculta a janela principal e mostra o MiniPlayer flutuante."""
+        if not hasattr(self, "miniplayer"):
+            return
+        if self.miniplayer.isVisible():
+            return
+
+        self._posicionar_miniplayer()
+        self._sincronizar_botao_play(self.player.esta_tocando())
+        self.miniplayer.show()
+        self.miniplayer.raise_()
+        self.hide()
+
+    def _restaurar_janela_principal(self) -> None:
+        """Fecha o MiniPlayer e restaura a janela principal."""
+        if hasattr(self, "miniplayer"):
+            self.miniplayer.hide()
+
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def changeEvent(self, event) -> None:
+        """Redireciona a minimização nativa para o MiniPlayer."""
+        if (
+            event.type() == QEvent.Type.WindowStateChange
+            and self.isMinimized()
+        ):
+            QTimer.singleShot(0, self._abrir_miniplayer)
+        super().changeEvent(event)
+
+    # ------------------------------------------------------------------
     # Estado inicial e fechamento
     # ------------------------------------------------------------------
     def _restaurar_estado(self) -> None:
@@ -1315,6 +1702,8 @@ class JanelaPrincipal(QMainWindow):
 
     def closeEvent(self, event) -> None:
         """Salva as preferências e encerra o VLC ao fechar a janela."""
+        if hasattr(self, "miniplayer"):
+            self.miniplayer.close()
         self.config.salvar()
         self.player.parar()
         super().closeEvent(event)

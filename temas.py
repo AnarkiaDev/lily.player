@@ -7,22 +7,22 @@ registrá-la no dicionário TEMAS.
 """
 
 # ---------------------------------------------------------------------------
-# Bocchi: rosa pastel, adesivos e botões arredondados.
+# Bocchi: creme aconchegante, adesivos e botões arredondados.
 # ---------------------------------------------------------------------------
 TEMA_BOCCHI = """
 QMainWindow, QWidget {
-    background-color: #FFF0F5;
+    background-color: #FDF5E6;
     color: #89CFF0;
     font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
     font-size: 13px;
 }
 
 QWidget#areaPlayer {
-    background-color: #FFF0F5;
+    background-color: #FDF5E6;
 }
 
 QFrame#cabecalho {
-    background-color: #FFF0F5;
+    background-color: #FDF5E6;
     border: none;
     border-bottom: 2px dotted #FFB6C1;
     border-radius: 0px;
@@ -167,7 +167,7 @@ QTabBar::tab:hover {
 }
 
 QListWidget {
-    background-color: #FFFFFF;
+    background-color: #FFF5F5;
     color: #89CFF0;
     border: 3px dotted #FFB6C1;
     border-radius: 14px;
@@ -228,7 +228,7 @@ QComboBox QAbstractItemView {
 }
 
 QStatusBar {
-    background-color: #FFF0F5;
+    background-color: #FDF5E6;
     color: #89CFF0;
     border-top: 2px dotted #FFB6C1;
 }
@@ -238,7 +238,7 @@ QStatusBar::item {
 }
 
 QScrollBar:vertical {
-    background-color: #FFF0F5;
+    background-color: #FDF5E6;
     width: 10px;
     margin: 0px;
 }
@@ -540,6 +540,125 @@ QFrame#cabecalho {
 QFrame#barraControles {
     background-color: #240F3D;
     border: 2px solid #FF00FF;
+}
+
+QFrame#topoHotline {
+    background-color: #240F3D;
+    border: 4px solid #00FFFF;
+    border-radius: 0px;
+}
+
+QFrame#barraHotlineArcade {
+    background-color: #12061F;
+    border: 4px solid #00FFFF;
+    border-radius: 0px;
+}
+
+QFrame#barraHotlineArcade QPushButton#botaoControle {
+    background-color: #240F3D;
+    color: #00FFFF;
+    border: 4px solid #FF00FF;
+    border-radius: 0px;
+    padding: 8px 18px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QFrame#barraHotlineArcade QPushButton#botaoControle:hover {
+    background-color: #FF00FF;
+    color: #1A0B2E;
+    border-color: #00FFFF;
+}
+
+QFrame#barraHotlineArcade QPushButton#botaoControle:pressed {
+    background-color: #00FFFF;
+    color: #1A0B2E;
+    border-color: #FF00FF;
+}
+
+QWidget#paginaHotline QPushButton#botaoAuxiliar {
+    border: 4px solid #00FFFF;
+    padding: 6px 10px;
+    font-weight: bold;
+}
+
+QLabel#tituloHotline {
+    background: transparent;
+    border: none;
+    color: #FF00FF;
+    font-size: 36px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#artistaHotline {
+    background: transparent;
+    border: none;
+    color: #00FFFF;
+    font-size: 15px;
+}
+
+QLabel#tituloHotlinePainel {
+    background: transparent;
+    border: none;
+    color: #00FFFF;
+    font-weight: bold;
+}
+
+QComboBox#comboPlaylistHotline {
+    background-color: #12061F;
+    color: #00FFFF;
+    border: 4px solid #FF00FF;
+    border-radius: 0px;
+    padding: 4px 8px;
+    font-weight: bold;
+}
+
+QComboBox#comboPlaylistHotline QAbstractItemView {
+    background-color: #12061F;
+    color: #00FFFF;
+    border: 4px solid #FF00FF;
+    selection-background-color: #00FFFF;
+    selection-color: #1A0B2E;
+    outline: none;
+}
+
+QWidget#paginaHotline QTabBar::tab {
+    background-color: #12061F;
+    color: #00FFFF;
+    border: 4px solid #FF00FF;
+    border-bottom: none;
+    padding: 8px 20px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QWidget#paginaHotline QTabBar::tab:selected {
+    background-color: #00FFFF;
+    color: #1A0B2E;
+}
+
+QWidget#paginaHotline QTabBar::tab:hover {
+    background-color: #FF00FF;
+    color: #1A0B2E;
+}
+
+QWidget#paginaHotline QListWidget {
+    background-color: #12061F;
+    color: #FF00FF;
+    border: 4px solid #00FFFF;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+QWidget#paginaHotline QListWidget::item {
+    padding: 11px 9px;
+}
+
+QWidget#paginaHotline QListWidget::item:selected,
+QWidget#paginaHotline QListWidget::item:selected:!active {
+    background-color: #FF00FF;
+    color: #1A0B2E;
 }
 
 QLabel#logo {

@@ -6,7 +6,8 @@ QStackedWidget:
 
 - Bocchi: capa centralizada no topo e listas abaixo, com visual pastel.
 - Oyasumi Punpun: capa à esquerda, lista à direita e bastante espaço vazio.
-- Hotline Miami: controles grandes na faixa superior e lista abaixo.
+- Hotline Miami: capa/título gigantes no topo, lista dominante e controles
+  neon embaixo.
 - DDLC: capa centralizada, botões quadrados e seleção vermelha.
 - Neon Synth: terminal com controles no topo e lista ocupando a largura.
 - Matrix: terminal compacto com playlists à esquerda e listas à direita.
@@ -1090,51 +1091,83 @@ class JanelaPrincipal(QMainWindow):
         return pagina
 
     def _criar_tela_hotline(self) -> QWidget:
-        """Controles grandes no topo e lista de músicas abaixo."""
+        """Arcade oitentista: capa gigante, lista dominante e controles neon."""
         tela = self._criar_componentes_tela("Hotline Miami")
         pagina = QWidget()
         pagina.setObjectName("paginaHotline")
 
+        # A lista de playlists continua existindo para o estado global, mas
+        # fica oculta: o Hotline usa o seletor compacto do topo.
+        tela["lista_playlists"].setParent(pagina)
+        tela["lista_playlists"].hide()
+
         raiz = QVBoxLayout(pagina)
-        raiz.setContentsMargins(14, 14, 14, 14)
-        raiz.setSpacing(10)
+        raiz.setContentsMargins(12, 12, 12, 12)
+        raiz.setSpacing(8)
 
-        barra = QFrame()
-        barra.setObjectName("barraControles")
-        topo = QHBoxLayout(barra)
-        topo.setContentsMargins(12, 12, 12, 12)
-        topo.setSpacing(14)
+        # Topo heroico: capa e título bem maiores que nos outros temas.
+        hero = QFrame()
+        hero.setObjectName("topoHotline")
+        topo = QHBoxLayout(hero)
+        topo.setContentsMargins(14, 12, 14, 12)
+        topo.setSpacing(16)
 
-        tela["capa"].setFixedSize(112, 112)
+        tela["capa"].setFixedSize(144, 144)
         topo.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignVCenter)
 
         info = QVBoxLayout()
         info.setSpacing(4)
+        tela["titulo_musica"].setObjectName("tituloHotline")
         tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        tela["artista_musica"].setObjectName("artistaHotline")
         tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
         info.addWidget(tela["titulo_musica"])
         info.addWidget(tela["artista_musica"])
         info.addLayout(self._criar_linha_progresso(tela))
-        topo.addLayout(info, 1)
 
-        topo.addLayout(
-            self._criar_linha_botoes(
-                tela,
-                "Hotline Miami",
-                centralizar=False,
-                expandir=False,
-            ),
-            0,
+        # O painel lateral de playlists não existe neste layout: a troca
+        # de pasta fica em um seletor compacto dentro do topo.
+        linha_playlist = QHBoxLayout()
+        linha_playlist.setSpacing(8)
+        rotulo_playlist = QLabel("PLAYLIST")
+        rotulo_playlist.setObjectName("tituloHotlinePainel")
+        tela["combo_playlist"] = QComboBox()
+        tela["combo_playlist"].setObjectName("comboPlaylistHotline")
+        tela["combo_playlist"].setMinimumWidth(180)
+        tela["combo_playlist"].setToolTip(
+            "Troque a playlist exibida na Biblioteca."
         )
-        raiz.addWidget(barra)
+        tela["combo_playlist"].currentIndexChanged.connect(
+            lambda _indice, combo=tela["combo_playlist"]:
+                self._selecionar_playlist_combo(combo)
+        )
+        linha_playlist.addWidget(rotulo_playlist)
+        linha_playlist.addWidget(tela["combo_playlist"], 1)
+        linha_playlist.addWidget(tela["botao_adicionar_pasta"])
+        info.addLayout(linha_playlist)
+        topo.addLayout(info, 1)
+        raiz.addWidget(hero)
 
-        inferior = QHBoxLayout()
-        inferior.setSpacing(12)
-        painel = self._criar_painel_playlists(tela, "PLAYLISTS")
-        painel.setFixedWidth(200)
-        inferior.addWidget(painel)
-        inferior.addWidget(tela["abas"], 1)
-        raiz.addLayout(inferior, 1)
+        # A lista de músicas ocupa todo o espaço restante da tela.
+        raiz.addWidget(tela["abas"], 1)
+
+        # Controles grandes em uma única linha, com moldura ciano e botões
+        # magenta. O frame tem nome próprio para não afetar o Neon Synth.
+        controles = QFrame()
+        controles.setObjectName("barraHotlineArcade")
+        linha_controles = QHBoxLayout(controles)
+        linha_controles.setContentsMargins(14, 10, 14, 10)
+        linha_controles.setSpacing(0)
+
+        for chave in ("anterior", "play", "parar", "proxima", "embaralhar"):
+            botao = tela[f"botao_{chave}"]
+            botao.setMinimumSize(88, 56)
+
+        tela["botao_play"].setMinimumWidth(116)
+        linha_controles.addLayout(
+            self._criar_linha_botoes(tela, "Hotline Miami")
+        )
+        raiz.addWidget(controles, 0)
 
         tela["pagina"] = pagina
         self.telas["Hotline Miami"] = tela
@@ -1420,6 +1453,24 @@ class JanelaPrincipal(QMainWindow):
             item.setToolTip(pasta)
             lista.addItem(item)
 
+        # O Hotline Miami não usa o painel lateral; ele tem um seletor
+        # compacto no topo que precisa acompanhar as mesmas playlists.
+        combo = tela.get("combo_playlist")
+        if combo is not None:
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem("Selecione uma playlist", "")
+            primeiro_item = combo.model().item(0)
+            if primeiro_item is not None:
+                primeiro_item.setEnabled(False)
+            for pasta in self.config.pastas_musicas:
+                caminho = Path(pasta)
+                nome = caminho.name or str(caminho)
+                combo.addItem(self._texto_visor(tela, nome), pasta)
+            indice = combo.findData(self.playlist_selecionada)
+            combo.setCurrentIndex(indice if indice >= 0 else 0)
+            combo.blockSignals(False)
+
         self._selecionar_playlist_na_lista(tela, self.playlist_selecionada)
 
     def _selecionar_playlist_na_lista(
@@ -1429,6 +1480,13 @@ class JanelaPrincipal(QMainWindow):
     ) -> None:
         """Marca visualmente a playlist selecionada no painel esquerdo."""
         lista = tela["lista_playlists"]
+
+        combo = tela.get("combo_playlist")
+        if combo is not None:
+            indice = combo.findData(pasta) if pasta else 0
+            combo.blockSignals(True)
+            combo.setCurrentIndex(indice if indice >= 0 else 0)
+            combo.blockSignals(False)
 
         if not pasta:
             lista.clearSelection()
@@ -1449,6 +1507,12 @@ class JanelaPrincipal(QMainWindow):
             return
 
         self._carregar_playlist(pasta)
+
+    def _selecionar_playlist_combo(self, combo: QComboBox) -> None:
+        """Seletor compacto do Hotline Miami: troca a playlist atual."""
+        pasta = combo.currentData()
+        if pasta and pasta != self.playlist_selecionada:
+            self._carregar_playlist(pasta)
 
     def _carregar_playlist(self, pasta: str | Path) -> None:
         """Atualiza a Biblioteca com as músicas da playlist escolhida.

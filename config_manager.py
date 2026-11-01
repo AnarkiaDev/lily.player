@@ -4,7 +4,8 @@ Gerenciamento das configurações da Lily.
 O arquivo config.json fica ao lado deste módulo e guarda:
 - pastas_musicas: lista de pastas adicionadas pelo usuário;
 - ultima_musica: caminho da última música reproduzida;
-- tema: nome do tema atual ("Matrix", "Bocchi" ou "LCD");
+- tema: nome do tema atual ("Bocchi", "Oyasumi Punpun", "Hotline Miami",
+  "DDLC", "Neon Synth", "Matrix" ou "LCD");
 - volume: volume do player (0 a 100).
 """
 
@@ -19,11 +20,19 @@ CAMINHO_PADRAO = Path(__file__).resolve().parent / "config.json"
 CONFIG_PADRAO = {
     "pastas_musicas": [],
     "ultima_musica": "",
-    "tema": "Matrix",
+    "tema": "Bocchi",
     "volume": 70,
 }
 
-TEMAS_VALIDOS = ("Matrix", "Bocchi", "LCD")
+TEMAS_VALIDOS = (
+    "Bocchi",
+    "Oyasumi Punpun",
+    "Hotline Miami",
+    "DDLC",
+    "Neon Synth",
+    "Matrix",
+    "LCD",
+)
 
 
 class ConfigManager:
@@ -83,7 +92,7 @@ class ConfigManager:
             self.dados["ultima_musica"] = ""
 
         if self.dados.get("tema") not in TEMAS_VALIDOS:
-            self.dados["tema"] = "Matrix"
+            self.dados["tema"] = "Bocchi"
 
         try:
             self.dados["volume"] = max(0, min(100, int(self.dados.get("volume", 70))))
@@ -115,7 +124,7 @@ class ConfigManager:
 
     @tema.setter
     def tema(self, nome: str) -> None:
-        self.dados["tema"] = nome if nome in TEMAS_VALIDOS else "Matrix"
+        self.dados["tema"] = nome if nome in TEMAS_VALIDOS else "Bocchi"
 
     @property
     def volume(self) -> int:

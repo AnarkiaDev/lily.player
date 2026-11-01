@@ -1,13 +1,16 @@
 """
 Interface gráfica da Lily.
 
-Constrói a janela principal (QMainWindow) com três layouts distintos em um
+Constrói a janela principal (QMainWindow) com sete layouts distintos em um
 QStackedWidget:
 
-- Terminal: layout textual, usado pelo tema Matrix.
-- Bocchi: layout com capa grande e botões arredondados, usado pelo tema Bocchi.
-- LCD: visor verde-oliva com capa central, listas reduzidas e teclas, usado
-  pelo tema LCD.
+- Bocchi: capa centralizada no topo e listas abaixo, com visual pastel.
+- Oyasumi Punpun: capa à esquerda, lista à direita e bastante espaço vazio.
+- Hotline Miami: controles grandes na faixa superior e lista abaixo.
+- DDLC: capa centralizada, botões quadrados e seleção vermelha.
+- Neon Synth: terminal com controles no topo e lista ocupando a largura.
+- Matrix: terminal compacto com playlists à esquerda e listas à direita.
+- LCD: visor de Game Boy com listas no topo e capa central.
 
 A Biblioteca exibe somente as músicas da playlist selecionada. A Fila
 começa vazia e só é preenchida pelo duplo clique em uma música da
@@ -60,7 +63,7 @@ EXTENSOES_AUDIO = {
 
 
 class BarraStatus(QStatusBar):
-    """Barra de status que acompanha a caixa alta do visor LCD."""
+    """Barra de status com suporte opcional a textos em caixa alta."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -91,97 +94,254 @@ class MiniPlayer(QWidget):
     clicado = pyqtSignal()
 
     CSS_TEMAS = {
-        "Matrix": """
+        "Bocchi": """
         QFrame#miniContainer {
-            background-color: #050505;
-            border: 2px solid #00ff41;
+            background-color: #FFF0F5;
+            border: 2px dotted #FFB6C1;
             border-radius: 18px;
         }
         QLabel#miniCapa {
-            background-color: #071007;
-            border: 1px solid #00ff41;
+            background-color: #FFFFFF;
+            border: 2px dotted #FFB6C1;
             border-radius: 0px;
-            color: #00ff41;
+            color: #89CFF0;
             font-size: 17px;
             font-weight: bold;
         }
         QLabel#miniTitulo {
             background-color: transparent;
-            color: #00ff41;
+            color: #89CFF0;
+            font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #FFB6C1;
+            color: #89CFF0;
+            border: 2px solid #FF9EB5;
+            border-radius: 12px;
+            padding: 0px;
+            font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #FF9EB5;
+            color: #FFFFFF;
+        }
+        QPushButton:pressed {
+            background-color: #FF8FAB;
+            color: #FFFFFF;
+        }
+        """,
+        "Oyasumi Punpun": """
+        QFrame#miniContainer {
+            background-color: #1E1E1E;
+            border: 1px solid #4B5563;
+            border-radius: 2px;
+        }
+        QLabel#miniCapa {
+            background-color: #232323;
+            border: 1px solid #4B5563;
+            border-radius: 0px;
+            color: #D1D5DB;
+            font-size: 17px;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #D1D5DB;
+            font-family: "Times New Roman", "Georgia", serif;
+            font-size: 14px;
+        }
+        QPushButton {
+            background-color: #1E1E1E;
+            color: #D1D5DB;
+            border: 1px solid #4B5563;
+            border-radius: 0px;
+            padding: 0px;
+            font-family: "Times New Roman", "Georgia", serif;
+            font-size: 14px;
+        }
+        QPushButton:hover {
+            background-color: #333333;
+            color: #FFFFFF;
+        }
+        QPushButton:pressed {
+            background-color: #444444;
+            color: #FFFFFF;
+        }
+        """,
+        "Hotline Miami": """
+        QFrame#miniContainer {
+            background-color: #240F3D;
+            border: 2px solid #FF00FF;
+            border-radius: 0px;
+        }
+        QLabel#miniCapa {
+            background-color: #12061F;
+            border: 2px solid #00FFFF;
+            border-radius: 0px;
+            color: #FF00FF;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #FF00FF;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #240F3D;
+            color: #00FFFF;
+            border: 2px solid #FF00FF;
+            border-radius: 0px;
+            padding: 0px;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #FF00FF;
+            color: #1A0B2E;
+        }
+        QPushButton:pressed {
+            background-color: #00FFFF;
+            color: #1A0B2E;
+        }
+        """,
+        "DDLC": """
+        QFrame#miniContainer {
+            background-color: #FFC0CB;
+            border: 2px solid #4B0082;
+            border-radius: 2px;
+        }
+        QLabel#miniCapa {
+            background-color: #FFF5F7;
+            border: 2px solid #4B0082;
+            border-radius: 0px;
+            color: #4B0082;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #4B0082;
+            font-family: "Arial", "DejaVu Sans", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #FFB6C1;
+            color: #4B0082;
+            border: 2px solid #4B0082;
+            border-radius: 2px;
+            padding: 0px;
+            font-family: "Arial", "DejaVu Sans", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #FFA6B9;
+            color: #4B0082;
+        }
+        QPushButton:pressed {
+            background-color: #FF6961;
+            color: #FFFFFF;
+        }
+        """,
+        "Neon Synth": """
+        QFrame#miniContainer {
+            background-color: #0D0D1A;
+            border: 2px solid #E0B0FF;
+            border-radius: 4px;
+        }
+        QLabel#miniCapa {
+            background-color: #0D0D1A;
+            border: 2px solid #E0B0FF;
+            border-radius: 0px;
+            color: #E0B0FF;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #E0B0FF;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #0A0A14;
+            color: #E0B0FF;
+            border: 2px solid #E0B0FF;
+            border-radius: 4px;
+            padding: 0px;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #E0B0FF;
+            color: #0A0A14;
+        }
+        QPushButton:pressed {
+            background-color: #00FFFF;
+            color: #0A0A14;
+        }
+        """,
+        "Matrix": """
+        QFrame#miniContainer {
+            background-color: #000000;
+            border: 1px solid #00FF00;
+            border-radius: 0px;
+        }
+        QLabel#miniCapa {
+            background-color: #000000;
+            border: 1px solid #00FF00;
+            border-radius: 0px;
+            color: #00FF00;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #00FF00;
             font-family: "DejaVu Sans Mono", "Consolas", monospace;
             font-size: 14px;
             font-weight: bold;
         }
         QPushButton {
             background-color: #000000;
-            color: #00ff41;
-            border: 1px solid #00ff41;
-            border-radius: 6px;
+            color: #00FF00;
+            border: 1px solid #00FF00;
+            border-radius: 0px;
             padding: 0px;
             font-family: "DejaVu Sans Mono", "Consolas", monospace;
             font-size: 14px;
             font-weight: bold;
         }
         QPushButton:hover {
-            background-color: #00ff41;
+            background-color: #00FF00;
             color: #000000;
         }
         QPushButton:pressed {
-            background-color: #00a82b;
+            background-color: #008800;
             color: #000000;
-        }
-        """,
-        "Bocchi": """
-        QFrame#miniContainer {
-            background-color: #241521;
-            border: 2px solid #ff9ecb;
-            border-radius: 18px;
-        }
-        QLabel#miniCapa {
-            background-color: #2e1a27;
-            border: 1px solid #ff9ecb;
-            border-radius: 0px;
-            color: #ff9ecb;
-            font-size: 17px;
-            font-weight: bold;
-        }
-        QLabel#miniTitulo {
-            background-color: transparent;
-            color: #ffe3ef;
-            font-family: "DejaVu Sans", "Segoe UI", sans-serif;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        QPushButton {
-            background-color: #2a1a24;
-            color: #ffe3ef;
-            border: 1px solid #ff9ecb;
-            border-radius: 8px;
-            padding: 0px;
-            font-family: "DejaVu Sans", "Segoe UI", sans-serif;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        QPushButton:hover {
-            background-color: #ff9ecb;
-            color: #1b1118;
-        }
-        QPushButton:pressed {
-            background-color: #e57cb2;
-            color: #1b1118;
         }
         """,
         "LCD": """
         QFrame#miniContainer {
             background-color: #8bac0f;
             border: 4px solid #000000;
-            border-radius: 18px;
+            border-radius: 0px;
         }
         QLabel#miniCapa {
-            background-color: #8bac0f;
+            background-color: #000000;
             border: 4px solid #000000;
             border-radius: 0px;
-            color: #000000;
+            color: #8bac0f;
             font-size: 17px;
             font-weight: bold;
         }
@@ -203,12 +363,12 @@ class MiniPlayer(QWidget):
             font-weight: bold;
         }
         QPushButton:hover {
-            background-color: #9cbe1a;
+            background-color: #A3C414;
             color: #000000;
         }
         QPushButton:pressed {
-            background-color: #78970d;
-            color: #000000;
+            background-color: #000000;
+            color: #8bac0f;
         }
         """,
     }
@@ -227,7 +387,7 @@ class MiniPlayer(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Clique no fundo para restaurar a janela principal")
 
-        self._tema_atual = "Matrix"
+        self._tema_atual = "Bocchi"
         self._titulo_completo = "Nenhuma música"
         self._arrastando = False
         self._arrastou = False
@@ -287,13 +447,13 @@ class MiniPlayer(QWidget):
         raiz.setContentsMargins(0, 0, 0, 0)
         raiz.addWidget(self._container)
 
-        self.aplicar_tema("Matrix")
+        self.aplicar_tema("Bocchi")
         self._atualizar_titulo()
 
     def aplicar_tema(self, nome: str) -> None:
         """Aplica ao MiniPlayer as cores e a tipografia do tema atual."""
         if nome not in self.CSS_TEMAS:
-            nome = "Matrix"
+            nome = "Bocchi"
         self._tema_atual = nome
         self.setStyleSheet(self.CSS_TEMAS[nome])
         self._atualizar_titulo()
@@ -323,8 +483,6 @@ class MiniPlayer(QWidget):
 
     def _atualizar_titulo(self) -> None:
         texto = self._titulo_completo
-        if self._tema_atual == "LCD":
-            texto = texto.upper()
 
         largura = max(0, self.titulo.width() - 4)
         texto = self.titulo.fontMetrics().elidedText(
@@ -385,126 +543,7 @@ class MiniPlayer(QWidget):
 
 
 class JanelaPrincipal(QMainWindow):
-    """Janela principal da Lily com três layouts alternáveis."""
-
-    # ------------------------------------------------------------------
-    # Estilos específicos de cada tela.
-    # O CSS global vem de temas.py; aqui ficam apenas ajustes de layout.
-    # ------------------------------------------------------------------
-    CSS_TERMINAL = """
-    QListWidget {
-        background: transparent;
-        border: none;
-        font-family: "DejaVu Sans Mono", "Consolas", monospace;
-    }
-    QListWidget::item {
-        padding: 1px 2px;
-        border: none;
-    }
-    QTabWidget::pane {
-        border: none;
-    }
-    QTabBar::tab {
-        background: transparent;
-        border: none;
-        padding: 4px 8px;
-    }
-    QTabBar::tab:selected {
-        background: transparent;
-        border: none;
-        font-weight: bold;
-    }
-    QPushButton#botaoComando {
-        background: transparent;
-        border: none;
-        padding: 4px 6px;
-        font-family: "DejaVu Sans Mono", "Consolas", monospace;
-    }
-    QPushButton#botaoComando:hover, QPushButton#botaoComando:pressed {
-        background: transparent;
-        border: none;
-        color: #ffffff;
-    }
-    QSlider::groove:horizontal {
-        height: 2px;
-        border-radius: 0;
-    }
-    QSlider::sub-page:horizontal {
-        border-radius: 0;
-    }
-    QSlider::handle:horizontal {
-        width: 8px;
-        border-radius: 0;
-        margin: -3px 0;
-    }
-    QLabel#tituloMusica {
-        font-size: 16px;
-    }
-    QLabel#rotuloPlaylists {
-        font-weight: bold;
-    }
-    """
-
-    CSS_BOCCHI = """
-    QPushButton#botaoBocchi {
-        border-radius: 18px;
-        padding: 10px 18px;
-        font-size: 14px;
-    }
-    QListWidget {
-        border-radius: 10px;
-    }
-    QLabel#tituloMusica {
-        font-size: 22px;
-        font-weight: bold;
-    }
-    QLabel#artistaMusica {
-        font-size: 13px;
-    }
-    """
-
-    # Relógio retrô da barra superior. O CSS é anexado ao tema atual para
-    # que a cor e a tipografia acompanhem Matrix, Bocchi ou LCD.
-    CSS_RELOGIO = {
-        "Matrix": """
-        QLabel#relogio {
-            color: #00ff41;
-            background-color: #050505;
-            border: 1px solid #003b0f;
-            border-radius: 3px;
-            padding: 3px 8px;
-            font-family: "DejaVu Sans Mono", "Consolas", monospace;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-        """,
-        "Bocchi": """
-        QLabel#relogio {
-            color: #ff9ecb;
-            background-color: #241521;
-            border: 1px solid #ff9ecb;
-            border-radius: 6px;
-            padding: 3px 8px;
-            font-family: "DejaVu Sans", "Segoe UI", sans-serif;
-            font-size: 13px;
-            font-weight: bold;
-        }
-        """,
-        "LCD": """
-        QLabel#relogio {
-            color: #000000;
-            background-color: #8bac0f;
-            border: 3px solid #000000;
-            border-radius: 0px;
-            padding: 3px 8px;
-            font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-        """,
-    }
+    """Janela principal da Lily com sete layouts alternáveis."""
 
     # ------------------------------------------------------------------
     # Inicialização
@@ -527,7 +566,7 @@ class JanelaPrincipal(QMainWindow):
         # Cada tela tem seu próprio conjunto de widgets. O estado (fila,
         # biblioteca, configurações e player) é único e compartilhado.
         self.telas: dict[str, dict] = {}
-        self.nome_tela_atual = "Terminal"
+        self.nome_tela_atual = "Bocchi"
         self.tema_atual = self.config.tema
         self.aba_atual = "biblioteca"
 
@@ -580,13 +619,17 @@ class JanelaPrincipal(QMainWindow):
         raiz.setSpacing(10)
 
         # A barra superior (relógio, volume e tema) é compartilhada pelas
-        # três telas.
+        # sete telas.
         raiz.addWidget(self._criar_barra_superior())
 
         # O restante da janela muda de layout conforme o tema.
         self.stack = QStackedWidget()
-        self.stack.addWidget(self._criar_tela_terminal())
         self.stack.addWidget(self._criar_tela_bocchi())
+        self.stack.addWidget(self._criar_tela_punpun())
+        self.stack.addWidget(self._criar_tela_hotline())
+        self.stack.addWidget(self._criar_tela_ddlc())
+        self.stack.addWidget(self._criar_tela_neon_synth())
+        self.stack.addWidget(self._criar_tela_matrix())
         self.stack.addWidget(self._criar_tela_lcd())
         raiz.addWidget(self.stack, 1)
 
@@ -602,6 +645,7 @@ class JanelaPrincipal(QMainWindow):
         layout.setSpacing(10)
 
         logo = QLabel("LILY")
+        logo.setObjectName("logo")
         fonte = logo.font()
         fonte.setPointSize(18)
         fonte.setBold(True)
@@ -624,9 +668,10 @@ class JanelaPrincipal(QMainWindow):
         rotulo_tema = QLabel("TEMA")
         self.combo_tema = QComboBox()
         self.combo_tema.addItems(list(TEMAS.keys()))
-        self.combo_tema.setFixedWidth(120)
+        self.combo_tema.setFixedWidth(155)
 
         self.botao_minimizar = QPushButton("MINIMIZAR")
+        self.botao_minimizar.setObjectName("botaoMinimizar")
         self.botao_minimizar.setToolTip(
             "Ocultar a janela principal e abrir o MiniPlayer"
         )
@@ -650,7 +695,7 @@ class JanelaPrincipal(QMainWindow):
         self.relogio.setText(f"[ {dia_semana}, {data_hora} ]")
 
     # ------------------------------------------------------------------
-    # Componentes comuns às três telas
+    # Componentes comuns às sete telas
     # ------------------------------------------------------------------
     def _criar_componentes_tela(self, nome: str) -> dict:
         """Cria os widgets de uma tela, sem posicioná-los no layout."""
@@ -687,9 +732,6 @@ class JanelaPrincipal(QMainWindow):
 
         tela["barra_progresso"] = QSlider(Qt.Orientation.Horizontal)
         tela["barra_progresso"].setRange(0, 1000)
-        if nome == "LCD":
-            # Espaço para o retângulo preto grosso do visor.
-            tela["barra_progresso"].setFixedHeight(24)
 
         tela["tempo_atual"] = QLabel("0:00")
         tela["tempo_atual"].setObjectName("tempo")
@@ -700,19 +742,47 @@ class JanelaPrincipal(QMainWindow):
         )
 
         textos = {
-            "Terminal": {
-                "anterior": "[ PREV ]",
-                "play": "[ PLAY ]",
-                "parar": "[ STOP ]",
-                "proxima": "[ NEXT ]",
-                "embaralhar": "[ SHUFFLE ]",
-            },
             "Bocchi": {
                 "anterior": "Anterior",
                 "play": "Tocar",
                 "parar": "Parar",
                 "proxima": "Próxima",
                 "embaralhar": "Embaralhar",
+            },
+            "Oyasumi Punpun": {
+                "anterior": "Anterior",
+                "play": "Tocar",
+                "parar": "Parar",
+                "proxima": "Próxima",
+                "embaralhar": "Aleatório",
+            },
+            "Hotline Miami": {
+                "anterior": "◀◀",
+                "play": "▶",
+                "parar": "■",
+                "proxima": "▶▶",
+                "embaralhar": "⇄",
+            },
+            "DDLC": {
+                "anterior": "Anterior",
+                "play": "Tocar",
+                "parar": "Parar",
+                "proxima": "Próxima",
+                "embaralhar": "Embaralhar",
+            },
+            "Neon Synth": {
+                "anterior": "[ PREV ]",
+                "play": "[ PLAY ]",
+                "parar": "[ STOP ]",
+                "proxima": "[ NEXT ]",
+                "embaralhar": "[ SHUFFLE ]",
+            },
+            "Matrix": {
+                "anterior": "[ PREV ]",
+                "play": "[ PLAY ]",
+                "parar": "[ STOP ]",
+                "proxima": "[ NEXT ]",
+                "embaralhar": "[ SHUFFLE ]",
             },
             "LCD": {
                 "anterior": "◀◀",
@@ -723,23 +793,35 @@ class JanelaPrincipal(QMainWindow):
             },
         }
 
+        alturas = {
+            "Bocchi": 44,
+            "Oyasumi Punpun": 32,
+            "Hotline Miami": 52,
+            "DDLC": 38,
+            "Neon Synth": 38,
+            "Matrix": 34,
+            "LCD": 38,
+        }
+        larguras = {
+            "Bocchi": 92,
+            "Oyasumi Punpun": 64,
+            "Hotline Miami": 66,
+            "DDLC": 82,
+            "Neon Synth": 68,
+            "Matrix": 74,
+            "LCD": 52,
+        }
+
         for chave, texto in textos[nome].items():
             botao = QPushButton(texto)
+            botao.setObjectName("botaoControle")
+            botao.setMinimumHeight(alturas[nome])
+            botao.setMinimumWidth(larguras[nome])
+
             if chave == "play":
                 fonte = botao.font()
                 fonte.setBold(True)
                 botao.setFont(fonte)
-
-            if nome == "Terminal":
-                botao.setObjectName("botaoComando")
-            elif nome == "Bocchi":
-                botao.setObjectName("botaoBocchi")
-                botao.setMinimumHeight(46)
-                botao.setMinimumWidth(90)
-            else:
-                botao.setObjectName("botaoLCD")
-                botao.setFixedHeight(38)
-                botao.setMinimumWidth(48)
 
             botao.setCursor(Qt.CursorShape.PointingHandCursor)
             tela[f"botao_{chave}"] = botao
@@ -750,13 +832,29 @@ class JanelaPrincipal(QMainWindow):
     def _texto_auxiliar(nome: str, tipo: str) -> str:
         """Textos dos botões auxiliares variam conforme o layout."""
         textos = {
-            "Terminal": {
-                "adicionar_pasta": "[ ADD FOLDER ]",
-                "limpar_fila": "[ CLEAR ]",
-            },
             "Bocchi": {
                 "adicionar_pasta": "Adicionar pasta",
                 "limpar_fila": "Limpar fila",
+            },
+            "Oyasumi Punpun": {
+                "adicionar_pasta": "Adicionar pasta",
+                "limpar_fila": "Limpar fila",
+            },
+            "Hotline Miami": {
+                "adicionar_pasta": "+ PASTA",
+                "limpar_fila": "LIMPAR",
+            },
+            "DDLC": {
+                "adicionar_pasta": "Adicionar pasta",
+                "limpar_fila": "Limpar fila",
+            },
+            "Neon Synth": {
+                "adicionar_pasta": "[ ADD FOLDER ]",
+                "limpar_fila": "[ CLEAR ]",
+            },
+            "Matrix": {
+                "adicionar_pasta": "[ ADD FOLDER ]",
+                "limpar_fila": "[ CLEAR ]",
             },
             "LCD": {
                 "adicionar_pasta": "+ PASTA",
@@ -768,18 +866,13 @@ class JanelaPrincipal(QMainWindow):
     @staticmethod
     def _configurar_botao_auxiliar(botao: QPushButton, nome: str) -> None:
         """Aplica o estilo de botão auxiliar adequado à tela."""
-        if nome == "Terminal":
-            botao.setObjectName("botaoComando")
-        elif nome == "Bocchi":
-            botao.setObjectName("botaoBocchi")
-            botao.setMinimumHeight(38)
-        else:
-            botao.setObjectName("botaoLCD")
+        botao.setObjectName("botaoAuxiliar")
         botao.setCursor(Qt.CursorShape.PointingHandCursor)
+        botao.setMinimumHeight(34 if nome != "Oyasumi Punpun" else 30)
 
     @staticmethod
     def _texto_aba(nome: str, tipo: str) -> str:
-        if nome == "Terminal":
+        if nome in {"Hotline Miami", "Neon Synth", "Matrix"}:
             return "BIBLIOTECA" if tipo == "biblioteca" else "FILA"
         if nome == "LCD":
             return "BIB" if tipo == "biblioteca" else "FILA"
@@ -787,8 +880,8 @@ class JanelaPrincipal(QMainWindow):
 
     @staticmethod
     def _texto_visor(tela: dict, texto: str) -> str:
-        """No LCD, todo texto do visor aparece em caixa alta."""
-        return texto.upper() if tela.get("nome") == "LCD" else texto
+        """Mantém os títulos como estão, sem forçar caixa alta."""
+        return texto
 
     def _criar_aba_biblioteca(self, tela: dict, nome: str) -> QWidget:
         """Aba somente de consulta com todas as músicas encontradas."""
@@ -855,27 +948,291 @@ class JanelaPrincipal(QMainWindow):
         linha.addWidget(tela["tempo_total"])
         return linha
 
-    def _criar_linha_botoes(self, tela: dict, nome: str) -> QHBoxLayout:
+    def _criar_linha_botoes(
+        self,
+        tela: dict,
+        nome: str,
+        centralizar: bool = True,
+        expandir: bool = True,
+    ) -> QHBoxLayout:
+        """Cria a linha de controles com espaçamento adequado ao tema."""
+        espacos = {
+            "Bocchi": 12,
+            "Oyasumi Punpun": 6,
+            "Hotline Miami": 10,
+            "DDLC": 10,
+            "Neon Synth": 8,
+        }
         linha = QHBoxLayout()
-        linha.setSpacing(12 if nome == "Bocchi" else 6)
+        linha.setSpacing(espacos.get(nome, 8))
 
-        # Terminal alinha os comandos à esquerda; Bocchi e LCD centralizam.
-        if nome != "Terminal":
+        if centralizar:
             linha.addStretch()
 
         for chave in ("anterior", "play", "parar", "proxima", "embaralhar"):
             linha.addWidget(tela[f"botao_{chave}"])
 
-        linha.addStretch()
+        if expandir:
+            linha.addStretch()
         return linha
+
+    def _criar_painel_playlists(
+        self,
+        tela: dict,
+        titulo: str,
+        altura_lista: int | None = None,
+    ) -> QWidget:
+        """Monta o painel reutilizável de playlists."""
+        painel = QWidget()
+        layout = QVBoxLayout(painel)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+
+        rotulo = QLabel(titulo)
+        rotulo.setObjectName("tituloPainel")
+        layout.addWidget(rotulo)
+
+        if altura_lista is not None:
+            tela["lista_playlists"].setFixedHeight(altura_lista)
+            layout.addWidget(tela["lista_playlists"])
+        else:
+            layout.addWidget(tela["lista_playlists"], 1)
+
+        layout.addWidget(tela["botao_adicionar_pasta"])
+        return painel
 
     # ------------------------------------------------------------------
     # Telas
     # ------------------------------------------------------------------
-    def _criar_tela_terminal(self) -> QWidget:
-        """Layout textual e compacto para o tema Matrix."""
-        tela = self._criar_componentes_tela("Terminal")
+    def _criar_tela_bocchi(self) -> QWidget:
+        """Capa centralizada no topo e listas abaixo, com visual pastel."""
+        tela = self._criar_componentes_tela("Bocchi")
         pagina = QWidget()
+        pagina.setObjectName("paginaBocchi")
+
+        raiz = QVBoxLayout(pagina)
+        raiz.setContentsMargins(20, 16, 20, 16)
+        raiz.setSpacing(10)
+
+        tela["capa"].setFixedSize(210, 210)
+        raiz.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
+
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        raiz.addWidget(tela["titulo_musica"])
+        raiz.addWidget(tela["artista_musica"])
+        raiz.addLayout(self._criar_linha_progresso(tela))
+        raiz.addLayout(self._criar_linha_botoes(tela, "Bocchi"))
+
+        inferior = QHBoxLayout()
+        inferior.setSpacing(14)
+        painel = self._criar_painel_playlists(tela, "Playlists")
+        painel.setFixedWidth(210)
+        inferior.addWidget(painel)
+        inferior.addWidget(tela["abas"], 1)
+        raiz.addLayout(inferior, 1)
+
+        tela["pagina"] = pagina
+        self.telas["Bocchi"] = tela
+        return pagina
+
+    def _criar_tela_punpun(self) -> QWidget:
+        """Capa à esquerda, lista à direita e muito espaço vazio."""
+        tela = self._criar_componentes_tela("Oyasumi Punpun")
+        pagina = QWidget()
+        pagina.setObjectName("paginaPunpun")
+
+        raiz = QHBoxLayout(pagina)
+        raiz.setContentsMargins(44, 20, 44, 20)
+        raiz.setSpacing(56)
+
+        esquerda_widget = QWidget()
+        esquerda_widget.setFixedWidth(360)
+        esquerda = QVBoxLayout(esquerda_widget)
+        esquerda.setContentsMargins(0, 0, 0, 0)
+        esquerda.setSpacing(6)
+
+        tela["capa"].setFixedSize(200, 200)
+        esquerda.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignLeft)
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        esquerda.addWidget(tela["titulo_musica"])
+        esquerda.addWidget(tela["artista_musica"])
+        esquerda.addSpacing(4)
+        esquerda.addLayout(self._criar_linha_progresso(tela))
+        esquerda.addLayout(
+            self._criar_linha_botoes(
+                tela,
+                "Oyasumi Punpun",
+                centralizar=False,
+                expandir=False,
+            )
+        )
+        esquerda.addSpacing(10)
+        esquerda.addWidget(
+            self._criar_painel_playlists(
+                tela,
+                "Playlists",
+                altura_lista=70,
+            )
+        )
+        esquerda.addStretch(1)
+
+        direita = QVBoxLayout()
+        direita.setSpacing(10)
+        direita.addWidget(tela["abas"], 1)
+
+        raiz.addWidget(esquerda_widget, 0)
+        raiz.addLayout(direita, 1)
+
+        tela["pagina"] = pagina
+        self.telas["Oyasumi Punpun"] = tela
+        return pagina
+
+    def _criar_tela_hotline(self) -> QWidget:
+        """Controles grandes no topo e lista de músicas abaixo."""
+        tela = self._criar_componentes_tela("Hotline Miami")
+        pagina = QWidget()
+        pagina.setObjectName("paginaHotline")
+
+        raiz = QVBoxLayout(pagina)
+        raiz.setContentsMargins(14, 14, 14, 14)
+        raiz.setSpacing(10)
+
+        barra = QFrame()
+        barra.setObjectName("barraControles")
+        topo = QHBoxLayout(barra)
+        topo.setContentsMargins(12, 12, 12, 12)
+        topo.setSpacing(14)
+
+        tela["capa"].setFixedSize(112, 112)
+        topo.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignVCenter)
+
+        info = QVBoxLayout()
+        info.setSpacing(4)
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        info.addWidget(tela["titulo_musica"])
+        info.addWidget(tela["artista_musica"])
+        info.addLayout(self._criar_linha_progresso(tela))
+        topo.addLayout(info, 1)
+
+        topo.addLayout(
+            self._criar_linha_botoes(
+                tela,
+                "Hotline Miami",
+                centralizar=False,
+                expandir=False,
+            ),
+            0,
+        )
+        raiz.addWidget(barra)
+
+        inferior = QHBoxLayout()
+        inferior.setSpacing(12)
+        painel = self._criar_painel_playlists(tela, "PLAYLISTS")
+        painel.setFixedWidth(200)
+        inferior.addWidget(painel)
+        inferior.addWidget(tela["abas"], 1)
+        raiz.addLayout(inferior, 1)
+
+        tela["pagina"] = pagina
+        self.telas["Hotline Miami"] = tela
+        return pagina
+
+    def _criar_tela_ddlc(self) -> QWidget:
+        """Capa centralizada e botões quadrados, no clima de romance/terror."""
+        tela = self._criar_componentes_tela("DDLC")
+        pagina = QWidget()
+        pagina.setObjectName("paginaDDLC")
+
+        raiz = QVBoxLayout(pagina)
+        raiz.setContentsMargins(20, 16, 20, 16)
+        raiz.setSpacing(9)
+
+        tela["capa"].setFixedSize(190, 190)
+        raiz.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
+
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        raiz.addWidget(tela["titulo_musica"])
+        raiz.addWidget(tela["artista_musica"])
+        raiz.addLayout(self._criar_linha_progresso(tela))
+        raiz.addLayout(self._criar_linha_botoes(tela, "DDLC"))
+
+        inferior = QHBoxLayout()
+        inferior.setSpacing(14)
+        inferior.addWidget(tela["abas"], 1)
+        painel = self._criar_painel_playlists(tela, "Playlists")
+        painel.setFixedWidth(190)
+        inferior.addWidget(painel)
+        raiz.addLayout(inferior, 1)
+
+        tela["pagina"] = pagina
+        self.telas["DDLC"] = tela
+        return pagina
+
+    def _criar_tela_neon_synth(self) -> QWidget:
+        """Terminal cyberpunk: controles no topo e lista em tela cheia."""
+        tela = self._criar_componentes_tela("Neon Synth")
+        pagina = QWidget()
+        pagina.setObjectName("paginaNeonSynth")
+
+        raiz = QVBoxLayout(pagina)
+        raiz.setContentsMargins(12, 12, 12, 12)
+        raiz.setSpacing(8)
+
+        barra = QFrame()
+        barra.setObjectName("barraControles")
+        topo = QHBoxLayout(barra)
+        topo.setContentsMargins(10, 10, 10, 10)
+        topo.setSpacing(12)
+
+        tela["capa"].setFixedSize(72, 72)
+        topo.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignVCenter)
+
+        info = QVBoxLayout()
+        info.setSpacing(2)
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignLeft)
+        info.addWidget(tela["titulo_musica"])
+        info.addWidget(tela["artista_musica"])
+        info.addLayout(self._criar_linha_progresso(tela))
+        topo.addLayout(info, 1)
+
+        topo.addLayout(
+            self._criar_linha_botoes(
+                tela,
+                "Neon Synth",
+                centralizar=False,
+                expandir=False,
+            ),
+            0,
+        )
+        raiz.addWidget(barra)
+
+        linha_playlists = QHBoxLayout()
+        linha_playlists.setSpacing(8)
+        rotulo = QLabel("PLAYLISTS")
+        rotulo.setObjectName("tituloPainel")
+        linha_playlists.addWidget(rotulo)
+        tela["lista_playlists"].setFixedHeight(70)
+        linha_playlists.addWidget(tela["lista_playlists"], 1)
+        linha_playlists.addWidget(tela["botao_adicionar_pasta"])
+        raiz.addLayout(linha_playlists)
+
+        # A lista de músicas ocupa todo o restante da tela.
+        raiz.addWidget(tela["abas"], 1)
+
+        tela["pagina"] = pagina
+        self.telas["Neon Synth"] = tela
+        return pagina
+
+    def _criar_tela_matrix(self) -> QWidget:
+        """Terminal compacto com playlists à esquerda e listas à direita."""
+        tela = self._criar_componentes_tela("Matrix")
+        pagina = QWidget()
+        pagina.setObjectName("paginaMatrix")
 
         raiz = QHBoxLayout(pagina)
         raiz.setContentsMargins(10, 10, 10, 10)
@@ -887,7 +1244,6 @@ class JanelaPrincipal(QMainWindow):
         lat.setContentsMargins(0, 0, 0, 0)
         lat.setSpacing(6)
 
-        # Capa minúscula à esquerda, como um selo do terminal.
         tela["capa"].setFixedSize(56, 56)
         lat.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignLeft)
         lat.addWidget(tela["titulo_musica"])
@@ -895,40 +1251,6 @@ class JanelaPrincipal(QMainWindow):
         lat.addSpacing(10)
 
         rotulo = QLabel("> PLAYLISTS")
-        rotulo.setObjectName("rotuloPlaylists")
-        lat.addWidget(rotulo)
-        lat.addWidget(tela["lista_playlists"], 1)
-        lat.addWidget(tela["botao_adicionar_pasta"])
-        raiz.addWidget(lateral)
-
-        direita = QVBoxLayout()
-        direita.setSpacing(8)
-        direita.addWidget(tela["abas"], 1)
-        direita.addLayout(self._criar_linha_progresso(tela))
-        direita.addLayout(self._criar_linha_botoes(tela, "Terminal"))
-        raiz.addLayout(direita, 1)
-
-        pagina.setStyleSheet(self.CSS_TERMINAL)
-        tela["pagina"] = pagina
-        self.telas["Terminal"] = tela
-        return pagina
-
-    def _criar_tela_bocchi(self) -> QWidget:
-        """Layout com capa grande e botões arredondados para o tema Bocchi."""
-        tela = self._criar_componentes_tela("Bocchi")
-        pagina = QWidget()
-
-        raiz = QHBoxLayout(pagina)
-        raiz.setContentsMargins(10, 10, 10, 10)
-        raiz.setSpacing(16)
-
-        lateral = QWidget()
-        lateral.setFixedWidth(210)
-        lat = QVBoxLayout(lateral)
-        lat.setContentsMargins(0, 0, 0, 0)
-        lat.setSpacing(8)
-
-        rotulo = QLabel("Playlists")
         rotulo.setObjectName("tituloPainel")
         lat.addWidget(rotulo)
         lat.addWidget(tela["lista_playlists"], 1)
@@ -937,42 +1259,32 @@ class JanelaPrincipal(QMainWindow):
 
         direita = QVBoxLayout()
         direita.setSpacing(8)
-
-        # Capa grande e centralizada no topo.
-        tela["capa"].setFixedSize(230, 230)
-        direita.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
-        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
-        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
-        direita.addWidget(tela["titulo_musica"])
-        direita.addWidget(tela["artista_musica"])
-        direita.addSpacing(6)
-
         direita.addWidget(tela["abas"], 1)
         direita.addLayout(self._criar_linha_progresso(tela))
-        direita.addLayout(self._criar_linha_botoes(tela, "Bocchi"))
+        direita.addLayout(
+            self._criar_linha_botoes(tela, "Matrix", centralizar=False)
+        )
         raiz.addLayout(direita, 1)
 
-        pagina.setStyleSheet(self.CSS_BOCCHI)
         tela["pagina"] = pagina
-        self.telas["Bocchi"] = tela
+        self.telas["Matrix"] = tela
         return pagina
 
     def _criar_tela_lcd(self) -> QWidget:
-        """Visor LCD: listas compactas, capa central e teclas físicas."""
+        """Visor de Game Boy: listas no topo, capa central e teclas físicas."""
         tela = self._criar_componentes_tela("LCD")
         pagina = QWidget()
+        pagina.setObjectName("paginaLCD")
 
         raiz = QVBoxLayout(pagina)
         raiz.setContentsMargins(10, 10, 10, 10)
-        raiz.setSpacing(8)
+        raiz.setSpacing(6)
 
-        # O topo fica com altura fixa para a lista de músicas não empurrar
-        # a capa e os botões para fora da tela.
         topo_widget = QWidget()
-        topo_widget.setFixedHeight(180)
+        topo_widget.setFixedHeight(170)
         topo = QHBoxLayout(topo_widget)
         topo.setContentsMargins(0, 0, 0, 0)
-        topo.setSpacing(12)
+        topo.setSpacing(10)
 
         lateral = QWidget()
         lateral.setFixedWidth(200)
@@ -983,24 +1295,21 @@ class JanelaPrincipal(QMainWindow):
         rotulo = QLabel("PLAYLISTS")
         rotulo.setObjectName("tituloPainel")
         lat.addWidget(rotulo)
-        tela["lista_playlists"].setFixedHeight(120)
+        tela["lista_playlists"].setFixedHeight(100)
         lat.addWidget(tela["lista_playlists"])
         lat.addWidget(tela["botao_adicionar_pasta"])
         topo.addWidget(lateral)
 
         direita_topo = QVBoxLayout()
         direita_topo.setSpacing(4)
-        # Poucos itens visíveis por vez, como em um visor de LCD.
         tela["abas"].setFixedHeight(150)
         tela["lista_biblioteca"].setFixedHeight(100)
         tela["lista_fila"].setFixedHeight(100)
         direita_topo.addWidget(tela["abas"])
         topo.addLayout(direita_topo, 1)
         raiz.addWidget(topo_widget, 0)
-        raiz.addStretch(1)
 
-        # Capa central com borda quadrada (definida em TEMA_LCD).
-        tela["capa"].setFixedSize(190, 190)
+        tela["capa"].setFixedSize(150, 150)
         raiz.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
         tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
         tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1008,6 +1317,7 @@ class JanelaPrincipal(QMainWindow):
         raiz.addWidget(tela["artista_musica"])
         raiz.addLayout(self._criar_linha_progresso(tela))
         raiz.addLayout(self._criar_linha_botoes(tela, "LCD"))
+        raiz.addStretch(1)
 
         tela["pagina"] = pagina
         self.telas["LCD"] = tela
@@ -1017,7 +1327,7 @@ class JanelaPrincipal(QMainWindow):
     # Sinais
     # ------------------------------------------------------------------
     def _conectar_sinais(self) -> None:
-        # Conecta os widgets das três telas aos mesmos handlers. O handler
+        # Conecta os widgets das sete telas aos mesmos handlers. O handler
         # sempre age sobre a tela visível e sobre o estado global.
         for tela in self.telas.values():
             tela["botao_anterior"].clicked.connect(self._musica_anterior)
@@ -1059,44 +1369,32 @@ class JanelaPrincipal(QMainWindow):
     def aplicar_tema(self, nome: str | None = None) -> None:
         """Aplica o CSS e troca a tela visível do QStackedWidget.
 
-        Matrix -> Terminal, Bocchi -> Bocchi e LCD -> LCD.
+        Cada tema tem uma página própria e uma estrutura de layout distinta.
         """
         nome = nome or self.tema_atual
 
         if nome not in TEMAS:
-            nome = "Matrix"
+            nome = "Bocchi"
         css = obter_tema(nome)
 
-        # O CSS do relógio é anexado ao tema para manter a cor e a
-        # tipografia coerentes com Matrix, Bocchi ou LCD.
-        self.setStyleSheet(css + self.CSS_RELOGIO.get(nome, ""))
+        self.setStyleSheet(css)
         self.tema_atual = nome
         self.config.tema = nome
 
         if hasattr(self, "miniplayer"):
             self.miniplayer.aplicar_tema(nome)
 
-        barra_status = self.statusBar()
-        if isinstance(barra_status, BarraStatus):
-            barra_status.definir_caixa_alta(nome == "LCD")
-
         if hasattr(self, "combo_tema"):
             self.combo_tema.blockSignals(True)
             self.combo_tema.setCurrentText(nome)
             self.combo_tema.blockSignals(False)
 
-        tela_nome = {
-            "Matrix": "Terminal",
-            "Bocchi": "Bocchi",
-            "LCD": "LCD",
-        }.get(nome, "Terminal")
-
-        self.nome_tela_atual = tela_nome
+        self.nome_tela_atual = nome
         if hasattr(self, "stack"):
-            self.stack.setCurrentWidget(self.telas[tela_nome]["pagina"])
+            self.stack.setCurrentWidget(self.telas[nome]["pagina"])
             # A tela que estava escondida pode estar desatualizada; recria
             # suas listas a partir do estado global antes de exibi-la.
-            self._sincronizar_tela(tela_nome)
+            self._sincronizar_tela(nome)
 
     def _mudar_tema(self, nome: str) -> None:
         self.aplicar_tema(nome)
@@ -1363,7 +1661,7 @@ class JanelaPrincipal(QMainWindow):
         self.player.parar()
         self._timer.stop()
 
-        # Todas as telas compartilham o mesmo estado; zera as três barras.
+        # Todas as telas compartilham o mesmo estado; zera as sete barras.
         for tela in self.telas.values():
             tela["barra_progresso"].setValue(0)
             tela["tempo_atual"].setText("0:00")
@@ -1407,9 +1705,9 @@ class JanelaPrincipal(QMainWindow):
             self._parar()
 
     def _texto_botao_play(self, nome_tela: str, tocando: bool) -> str:
-        if nome_tela == "Terminal":
+        if nome_tela in {"Neon Synth", "Matrix"}:
             return "[ PAUSE ]" if tocando else "[ PLAY ]"
-        if nome_tela == "LCD":
+        if nome_tela in {"Hotline Miami", "LCD"}:
             return "⏸" if tocando else "▶"
         return "Pausar" if tocando else "Tocar"
 

@@ -7,185 +7,738 @@ registrá-la no dicionário TEMAS.
 """
 
 # ---------------------------------------------------------------------------
-# Tema Matrix: verde neon sobre preto, visual "terminal".
-# Bordas simples (1px) para evitar o efeito de borda dupla do Qt.
+# Bocchi: rosa pastel, adesivos e botões arredondados.
 # ---------------------------------------------------------------------------
-TEMA_MATRIX = """
+TEMA_BOCCHI = """
 QMainWindow, QWidget {
-    background-color: #000000;
-    color: #00ff41;
+    background-color: #FFF0F5;
+    color: #89CFF0;
+    font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
+    font-size: 13px;
+}
+
+QWidget#areaPlayer {
+    background-color: #FFF0F5;
+}
+
+QFrame#cabecalho {
+    background-color: #FFF0F5;
+    border: none;
+    border-bottom: 2px dotted #FFB6C1;
+    border-radius: 0px;
+}
+
+QLabel#logo {
+    color: #89CFF0;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#relogio {
+    color: #89CFF0;
+    background-color: #FFFFFF;
+    border: 2px dotted #FFB6C1;
+    border-radius: 12px;
+    padding: 4px 12px;
+    font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#capa {
+    background-color: #FFFFFF;
+    border: 3px dotted #FFB6C1;
+    border-radius: 0px;
+    color: #89CFF0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+QLabel#tituloMusica {
+    background: transparent;
+    border: none;
+    color: #89CFF0;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+QLabel#artistaMusica {
+    background: transparent;
+    border: none;
+    color: #89CFF0;
+    font-size: 14px;
+}
+
+QLabel#tempo {
+    background: transparent;
+    border: none;
+    color: #89CFF0;
+    min-width: 40px;
+}
+
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #89CFF0;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#musicaTocando {
+    background-color: #FFB6C1;
+    color: #FFFFFF;
+    border: 2px dotted #89CFF0;
+    border-radius: 8px;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
+QPushButton {
+    background-color: #FFB6C1;
+    color: #89CFF0;
+    border: 2px solid #FF9EB5;
+    border-radius: 18px;
+    padding: 8px 18px;
+    font-weight: bold;
+}
+
+QPushButton#botaoControle {
+    border-radius: 22px;
+    padding: 12px 26px;
+    font-size: 15px;
+}
+
+QPushButton#botaoAuxiliar {
+    border-radius: 16px;
+    padding: 7px 16px;
+    font-size: 12px;
+}
+
+QPushButton#botaoMinimizar {
+    border-radius: 12px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #FF9EB5;
+    color: #FFFFFF;
+}
+
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
+    background-color: #FF8FAB;
+    color: #FFFFFF;
+}
+
+QPushButton:disabled {
+    color: #C9A7B4;
+    border-color: #C9A7B4;
+}
+
+QTabWidget::pane {
+    background: transparent;
+    border: none;
+}
+
+QTabBar::tab {
+    background-color: #FFFFFF;
+    color: #89CFF0;
+    border: 2px dotted #FFB6C1;
+    border-bottom: none;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    padding: 7px 18px;
+}
+
+QTabBar::tab:selected {
+    background-color: #FFB6C1;
+    color: #FFFFFF;
+}
+
+QTabBar::tab:hover {
+    background-color: #FFE4EC;
+    color: #89CFF0;
+}
+
+QListWidget {
+    background-color: #FFFFFF;
+    color: #89CFF0;
+    border: 3px dotted #FFB6C1;
+    border-radius: 14px;
+    outline: none;
+    padding: 4px;
+}
+
+QListWidget::item {
+    padding: 7px;
+    border: none;
+}
+
+QListWidget::item:hover {
+    background-color: #FFF0F5;
+}
+
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
+    background-color: #FFB6C1;
+    color: #FFFFFF;
+}
+
+QSlider::groove:horizontal {
+    height: 8px;
+    background-color: #FFFFFF;
+    border: 2px dotted #FFB6C1;
+    border-radius: 4px;
+}
+
+QSlider::sub-page:horizontal {
+    background-color: #FFB6C1;
+    border-radius: 4px;
+}
+
+QSlider::handle:horizontal {
+    background-color: #89CFF0;
+    border: 2px solid #FFFFFF;
+    width: 18px;
+    margin: -7px 0;
+    border-radius: 9px;
+}
+
+QComboBox {
+    background-color: #FFFFFF;
+    color: #89CFF0;
+    border: 2px dotted #FFB6C1;
+    border-radius: 10px;
+    padding: 4px 8px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #89CFF0;
+    border: 2px dotted #FFB6C1;
+    selection-background-color: #FFB6C1;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+QStatusBar {
+    background-color: #FFF0F5;
+    color: #89CFF0;
+    border-top: 2px dotted #FFB6C1;
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+QScrollBar:vertical {
+    background-color: #FFF0F5;
+    width: 10px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #FFB6C1;
+    min-height: 20px;
+    border-radius: 5px;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+QToolTip {
+    background-color: #FFFFFF;
+    color: #89CFF0;
+    border: 2px dotted #FFB6C1;
+    padding: 4px;
+}
+"""
+
+
+# ---------------------------------------------------------------------------
+# Oyasumi Punpun: melancólico, serifado e com muito espaço vazio.
+# ---------------------------------------------------------------------------
+TEMA_PUNPUN = """
+QMainWindow, QWidget {
+    background-color: #1E1E1E;
+    color: #D1D5DB;
+    font-family: "Times New Roman", "Georgia", serif;
+    font-size: 14px;
+}
+
+QWidget#areaPlayer {
+    background-color: #1E1E1E;
+}
+
+QFrame#cabecalho {
+    background-color: #1E1E1E;
+    border: none;
+    border-bottom: 1px solid #3A3A3A;
+    border-radius: 0px;
+}
+
+QLabel#logo {
+    color: #D1D5DB;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 21px;
+    font-weight: normal;
+}
+
+QLabel#relogio {
+    color: #9CA3AF;
+    background-color: #1E1E1E;
+    border: 1px solid #3A3A3A;
+    border-radius: 0px;
+    padding: 4px 10px;
+    font-family: "Times New Roman", "Georgia", serif;
+    font-size: 13px;
+}
+
+QLabel#capa {
+    background-color: #232323;
+    border: 1px solid #4B5563;
+    border-radius: 0px;
+    color: #D1D5DB;
+    font-size: 22px;
+}
+
+QLabel#tituloMusica {
+    background: transparent;
+    border: none;
+    color: #D1D5DB;
+    font-size: 26px;
+    font-weight: normal;
+}
+
+QLabel#artistaMusica {
+    background: transparent;
+    border: none;
+    color: #9CA3AF;
+    font-size: 14px;
+}
+
+QLabel#tempo {
+    background: transparent;
+    border: none;
+    color: #9CA3AF;
+    min-width: 40px;
+}
+
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #D1D5DB;
+    font-size: 16px;
+    font-weight: normal;
+}
+
+QLabel#musicaTocando {
+    background-color: #3A3A3A;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 0px;
+    padding: 2px 6px;
+}
+
+QPushButton {
+    background-color: #1E1E1E;
+    color: #D1D5DB;
+    border: 1px solid #4B5563;
+    border-radius: 0px;
+    padding: 6px 12px;
+    font-family: "Times New Roman", "Georgia", serif;
+}
+
+QPushButton#botaoControle {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+QPushButton#botaoAuxiliar {
+    padding: 5px 10px;
+}
+
+QPushButton#botaoMinimizar {
+    padding: 4px 10px;
+}
+
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #333333;
+    color: #FFFFFF;
+}
+
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
+    background-color: #444444;
+    color: #FFFFFF;
+}
+
+QPushButton:disabled {
+    color: #6B7280;
+    border-color: #3A3A3A;
+}
+
+QTabWidget::pane {
+    background: transparent;
+    border: none;
+}
+
+QTabBar::tab {
+    background-color: #1E1E1E;
+    color: #9CA3AF;
+    border: none;
+    border-bottom: 1px solid #3A3A3A;
+    padding: 8px 18px;
+}
+
+QTabBar::tab:selected {
+    color: #FFFFFF;
+    border-bottom: 1px solid #6B7280;
+}
+
+QTabBar::tab:hover {
+    color: #D1D5DB;
+}
+
+QListWidget {
+    background-color: #232323;
+    color: #D1D5DB;
+    border: 1px solid #3A3A3A;
+    border-radius: 0px;
+    outline: none;
+}
+
+QListWidget::item {
+    padding: 7px;
+    border: none;
+}
+
+QListWidget::item:hover {
+    background-color: #2C2C2C;
+}
+
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
+    background-color: #3A3A3A;
+    color: #FFFFFF;
+}
+
+QSlider::groove:horizontal {
+    height: 4px;
+    background-color: #333333;
+    border: none;
+    border-radius: 0px;
+}
+
+QSlider::sub-page:horizontal {
+    background-color: #2C3E50;
+    border-radius: 0px;
+}
+
+QSlider::handle:horizontal {
+    background-color: #2C3E50;
+    border: none;
+    width: 12px;
+    margin: -4px 0;
+    border-radius: 0px;
+}
+
+QComboBox {
+    background-color: #232323;
+    color: #D1D5DB;
+    border: 1px solid #4B5563;
+    border-radius: 0px;
+    padding: 4px 8px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #232323;
+    color: #D1D5DB;
+    border: 1px solid #4B5563;
+    selection-background-color: #3A3A3A;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+QStatusBar {
+    background-color: #1E1E1E;
+    color: #9CA3AF;
+    border-top: 1px solid #3A3A3A;
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+QScrollBar:vertical {
+    background-color: #1E1E1E;
+    width: 10px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #4B5563;
+    min-height: 20px;
+    border-radius: 0px;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+QToolTip {
+    background-color: #232323;
+    color: #D1D5DB;
+    border: 1px solid #4B5563;
+    padding: 4px;
+}
+"""
+
+
+# ---------------------------------------------------------------------------
+# Hotline Miami: neon ácido, monoespaçado e bordas grossas.
+# ---------------------------------------------------------------------------
+TEMA_HOTLINE = """
+QMainWindow, QWidget {
+    background-color: #1A0B2E;
+    color: #FF00FF;
     font-family: "DejaVu Sans Mono", "Consolas", monospace;
     font-size: 13px;
 }
 
+QWidget#areaPlayer {
+    background-color: #1A0B2E;
+}
+
 QFrame#cabecalho {
-    background-color: #050505;
+    background-color: #1A0B2E;
     border: none;
-    border-bottom: 1px solid #00ff41;
+    border-bottom: 2px solid #00FFFF;
     border-radius: 0px;
 }
 
-QLabel#capa {
-    background-color: #071007;
-    border: 1px solid #00ff41;
-    border-radius: 6px;
-    color: #00ff41;
-    font-size: 18px;
+QFrame#barraControles {
+    background-color: #240F3D;
+    border: 2px solid #FF00FF;
+}
+
+QLabel#logo {
+    color: #00FFFF;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#relogio {
+    color: #00FFFF;
+    background-color: #12061F;
+    border: 2px solid #FF00FF;
+    border-radius: 0px;
+    padding: 4px 10px;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 13px;
     font-weight: bold;
 }
 
-QLabel#tituloPainel {
-    background: transparent;
-    border: none;
-    color: #00ff41;
-    font-size: 15px;
+QLabel#capa {
+    background-color: #12061F;
+    border: 2px solid #00FFFF;
+    border-radius: 0px;
+    color: #FF00FF;
+    font-size: 20px;
     font-weight: bold;
 }
 
 QLabel#tituloMusica {
     background: transparent;
     border: none;
-    color: #00ff41;
-    font-size: 20px;
+    color: #FF00FF;
+    font-size: 22px;
     font-weight: bold;
 }
 
 QLabel#artistaMusica {
     background: transparent;
     border: none;
-    color: #00a82b;
+    color: #00FFFF;
     font-size: 13px;
 }
 
 QLabel#tempo {
     background: transparent;
     border: none;
-    color: #00a82b;
+    color: #00FFFF;
     min-width: 40px;
 }
 
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #00FFFF;
+    font-weight: bold;
+}
+
+QLabel#musicaTocando {
+    background-color: #FF00FF;
+    color: #1A0B2E;
+    border: none;
+    border-radius: 0px;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
 QPushButton {
-    background-color: #000000;
-    color: #00ff41;
-    border: 1px solid #00ff41;
-    border-radius: 4px;
-    padding: 6px 12px;
+    background-color: #240F3D;
+    color: #00FFFF;
+    border: 2px solid #FF00FF;
+    border-radius: 0px;
+    padding: 8px 16px;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-weight: bold;
 }
 
-QPushButton:hover {
-    background-color: #00ff41;
-    color: #000000;
+QPushButton#botaoControle {
+    padding: 12px 24px;
+    font-size: 15px;
 }
 
-QPushButton:pressed {
-    background-color: #00a82b;
-    color: #000000;
+QPushButton#botaoAuxiliar {
+    padding: 7px 14px;
+}
+
+QPushButton#botaoMinimizar {
+    padding: 5px 10px;
+}
+
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #FF00FF;
+    color: #1A0B2E;
+}
+
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
+    background-color: #00FFFF;
+    color: #1A0B2E;
 }
 
 QPushButton:disabled {
-    color: #005c17;
-    border-color: #005c17;
-}
-
-QPushButton#botaoPrincipal {
-    font-weight: bold;
-    padding: 7px 22px;
+    color: #7A3D8F;
+    border-color: #7A3D8F;
 }
 
 QTabWidget::pane {
+    background: transparent;
     border: none;
-    background-color: #000000;
 }
 
 QTabBar::tab {
-    background-color: #050505;
-    color: #00a82b;
-    border: none;
-    border-bottom: 1px solid #003b0f;
+    background-color: #12061F;
+    color: #00FFFF;
+    border: 2px solid #FF00FF;
+    border-bottom: none;
     padding: 8px 18px;
 }
 
 QTabBar::tab:selected {
-    color: #00ff41;
-    border-bottom: 1px solid #00ff41;
+    background-color: #FF00FF;
+    color: #1A0B2E;
 }
 
 QTabBar::tab:hover {
-    color: #7dff9e;
+    background-color: #2B0B4A;
+    color: #00FFFF;
 }
 
 QListWidget {
-    background-color: #050505;
-    color: #00ff41;
-    border: 1px solid #003b0f;
-    border-radius: 4px;
+    background-color: #12061F;
+    color: #FF00FF;
+    border: 2px solid #00FFFF;
+    border-radius: 0px;
     outline: none;
 }
 
 QListWidget::item {
-    padding: 6px;
+    padding: 7px;
     border: none;
 }
 
 QListWidget::item:hover {
-    background-color: #072b0d;
+    background-color: #2B0B4A;
+    color: #00FFFF;
 }
 
-QListWidget::item:selected {
-    background-color: #00ff41;
-    color: #000000;
-}
-
-/* Destaque da música que está tocando na Fila. */
-QLabel#musicaTocando {
-    background-color: #003b0f;
-    color: #00ff41;
-    border: none;
-    border-radius: 3px;
-    padding: 0px;
-    font-weight: bold;
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
+    background-color: #00FFFF;
+    color: #1A0B2E;
 }
 
 QSlider::groove:horizontal {
-    height: 4px;
-    background-color: #003b0f;
-    border: none;
-    border-radius: 2px;
+    height: 10px;
+    background-color: #3A155A;
+    border: 2px solid #FF00FF;
+    border-radius: 0px;
 }
 
 QSlider::sub-page:horizontal {
-    background-color: #00ff41;
-    border-radius: 2px;
+    background-color: #FF00FF;
+    border-radius: 0px;
 }
 
 QSlider::handle:horizontal {
-    background-color: #00ff41;
-    width: 12px;
-    margin: -4px 0;
-    border: none;
-    border-radius: 6px;
+    background-color: #FF00FF;
+    border: 2px solid #00FFFF;
+    width: 16px;
+    margin: -6px 0;
+    border-radius: 0px;
 }
 
 QComboBox {
-    background-color: #000000;
-    color: #00ff41;
-    border: 1px solid #00ff41;
-    border-radius: 4px;
+    background-color: #240F3D;
+    color: #00FFFF;
+    border: 2px solid #FF00FF;
+    border-radius: 0px;
     padding: 4px 8px;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #050505;
-    color: #00ff41;
-    border: 1px solid #00ff41;
-    selection-background-color: #00ff41;
-    selection-color: #000000;
+    background-color: #12061F;
+    color: #00FFFF;
+    border: 2px solid #FF00FF;
+    selection-background-color: #00FFFF;
+    selection-color: #1A0B2E;
+    outline: none;
 }
 
 QStatusBar {
-    background-color: #050505;
-    color: #00a82b;
-    border-top: 1px solid #003b0f;
+    background-color: #12061F;
+    color: #00FFFF;
+    border-top: 2px solid #FF00FF;
 }
 
 QStatusBar::item {
@@ -193,15 +746,15 @@ QStatusBar::item {
 }
 
 QScrollBar:vertical {
-    background-color: #000000;
-    width: 10px;
+    background-color: #1A0B2E;
+    width: 12px;
     margin: 0px;
 }
 
 QScrollBar::handle:vertical {
-    background-color: #005c17;
+    background-color: #FF00FF;
     min-height: 20px;
-    border-radius: 5px;
+    border-radius: 0px;
 }
 
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
@@ -211,193 +764,233 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
     background: none;
 }
+
+QToolTip {
+    background-color: #12061F;
+    color: #00FFFF;
+    border: 2px solid #FF00FF;
+    padding: 4px;
+}
 """
 
+
 # ---------------------------------------------------------------------------
-# Tema Bocchi: rosa claro sobre roxo/escuro, visual suave.
+# DDLC: romance e terror, capa centralizada e seleção vermelha.
 # ---------------------------------------------------------------------------
-TEMA_BOCCHI = """
+TEMA_DDLC = """
 QMainWindow, QWidget {
-    background-color: #1b1118;
-    color: #ffe3ef;
-    font-family: "DejaVu Sans", "Segoe UI", sans-serif;
+    background-color: #FFC0CB;
+    color: #4B0082;
+    font-family: "Arial", "DejaVu Sans", sans-serif;
     font-size: 13px;
 }
 
+QWidget#areaPlayer {
+    background-color: #FFC0CB;
+}
+
 QFrame#cabecalho {
-    background-color: #241521;
+    background-color: #FFC0CB;
     border: none;
-    border-bottom: 1px solid #ff9ecb;
+    border-bottom: 2px solid #4B0082;
     border-radius: 0px;
 }
 
-QLabel#capa {
-    background-color: #2e1a27;
-    border: 1px solid #ff9ecb;
-    border-radius: 8px;
-    color: #ff9ecb;
-    font-size: 18px;
+QLabel#logo {
+    color: #4B0082;
+    font-size: 22px;
     font-weight: bold;
 }
 
-QLabel#tituloPainel {
-    background: transparent;
-    border: none;
-    color: #ff9ecb;
-    font-size: 15px;
+QLabel#relogio {
+    color: #4B0082;
+    background-color: #FFF0F5;
+    border: 2px solid #4B0082;
+    border-radius: 2px;
+    padding: 4px 10px;
+    font-family: "Arial", "DejaVu Sans", sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#capa {
+    background-color: #FFF5F7;
+    border: 2px solid #4B0082;
+    border-radius: 0px;
+    color: #4B0082;
+    font-size: 22px;
     font-weight: bold;
 }
 
 QLabel#tituloMusica {
     background: transparent;
     border: none;
-    color: #ffe3ef;
-    font-size: 20px;
+    color: #4B0082;
+    font-size: 24px;
     font-weight: bold;
 }
 
 QLabel#artistaMusica {
     background: transparent;
     border: none;
-    color: #d48aae;
+    color: #4B0082;
     font-size: 13px;
 }
 
 QLabel#tempo {
     background: transparent;
     border: none;
-    color: #d48aae;
+    color: #4B0082;
     min-width: 40px;
 }
 
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #4B0082;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#musicaTocando {
+    background-color: #FF6961;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 0px;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
 QPushButton {
-    background-color: #2a1a24;
-    color: #ffe3ef;
-    border: 1px solid #ff9ecb;
-    border-radius: 6px;
+    background-color: #FFB6C1;
+    color: #4B0082;
+    border: 2px solid #4B0082;
+    border-radius: 2px;
+    padding: 8px 18px;
+    font-family: "Arial", "DejaVu Sans", sans-serif;
+    font-weight: bold;
+}
+
+QPushButton#botaoControle {
+    padding: 9px 22px;
+}
+
+QPushButton#botaoAuxiliar {
     padding: 6px 12px;
 }
 
-QPushButton:hover {
-    background-color: #ff9ecb;
-    color: #1b1118;
+QPushButton#botaoMinimizar {
+    padding: 5px 10px;
 }
 
-QPushButton:pressed {
-    background-color: #e57cb2;
-    color: #1b1118;
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #FFA6B9;
+    color: #4B0082;
+}
+
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
+    background-color: #FF6961;
+    color: #FFFFFF;
 }
 
 QPushButton:disabled {
-    color: #6d4559;
-    border-color: #6d4559;
-}
-
-QPushButton#botaoPrincipal {
-    font-weight: bold;
-    padding: 7px 22px;
-    background-color: #ff9ecb;
-    color: #1b1118;
-}
-
-QPushButton#botaoPrincipal:hover {
-    background-color: #ffc0dd;
+    color: #9D7BB8;
+    border-color: #9D7BB8;
 }
 
 QTabWidget::pane {
+    background: transparent;
     border: none;
-    background-color: #1b1118;
 }
 
 QTabBar::tab {
-    background-color: #241521;
-    color: #d48aae;
-    border: none;
-    border-bottom: 1px solid #4a2b3d;
+    background-color: #FFB6C1;
+    color: #4B0082;
+    border: 2px solid #4B0082;
+    border-bottom: none;
     padding: 8px 18px;
 }
 
 QTabBar::tab:selected {
-    color: #ff9ecb;
-    border-bottom: 1px solid #ff9ecb;
+    background-color: #4B0082;
+    color: #FFFFFF;
 }
 
 QTabBar::tab:hover {
-    color: #ffe3ef;
+    background-color: #FFA6B9;
+    color: #4B0082;
 }
 
 QListWidget {
-    background-color: #241521;
-    color: #ffe3ef;
-    border: 1px solid #4a2b3d;
-    border-radius: 6px;
+    background-color: #FFF5F7;
+    color: #4B0082;
+    border: 2px solid #4B0082;
+    border-radius: 0px;
     outline: none;
 }
 
 QListWidget::item {
-    padding: 6px;
+    padding: 7px;
     border: none;
 }
 
 QListWidget::item:hover {
-    background-color: #35202f;
+    background-color: #FFE4E9;
 }
 
-QListWidget::item:selected {
-    background-color: #ff9ecb;
-    color: #1b1118;
-}
-
-/* Destaque da música que está tocando na Fila. */
-QLabel#musicaTocando {
-    background-color: #5a2342;
-    color: #ffd6e7;
-    border: none;
-    border-radius: 4px;
-    padding: 0px;
-    font-weight: bold;
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
+    background-color: #FF6961;
+    color: #FFFFFF;
 }
 
 QSlider::groove:horizontal {
-    height: 4px;
-    background-color: #4a2b3d;
+    height: 6px;
+    background-color: #E6A6B2;
     border: none;
-    border-radius: 2px;
+    border-radius: 0px;
 }
 
 QSlider::sub-page:horizontal {
-    background-color: #ff9ecb;
-    border-radius: 2px;
+    background-color: #4B0082;
+    border-radius: 0px;
 }
 
 QSlider::handle:horizontal {
-    background-color: #ff9ecb;
-    width: 12px;
-    margin: -4px 0;
+    background-color: #4B0082;
     border: none;
-    border-radius: 6px;
+    width: 14px;
+    margin: -4px 0;
+    border-radius: 0px;
 }
 
 QComboBox {
-    background-color: #2a1a24;
-    color: #ffe3ef;
-    border: 1px solid #ff9ecb;
-    border-radius: 6px;
+    background-color: #FFF5F7;
+    color: #4B0082;
+    border: 2px solid #4B0082;
+    border-radius: 2px;
     padding: 4px 8px;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #241521;
-    color: #ffe3ef;
-    border: 1px solid #ff9ecb;
-    selection-background-color: #ff9ecb;
-    selection-color: #1b1118;
+    background-color: #FFF5F7;
+    color: #4B0082;
+    border: 2px solid #4B0082;
+    selection-background-color: #FF6961;
+    selection-color: #FFFFFF;
+    outline: none;
 }
 
 QStatusBar {
-    background-color: #241521;
-    color: #d48aae;
-    border-top: 1px solid #4a2b3d;
+    background-color: #FFC0CB;
+    color: #4B0082;
+    border-top: 2px solid #4B0082;
 }
 
 QStatusBar::item {
@@ -405,15 +998,15 @@ QStatusBar::item {
 }
 
 QScrollBar:vertical {
-    background-color: #1b1118;
+    background-color: #FFC0CB;
     width: 10px;
     margin: 0px;
 }
 
 QScrollBar::handle:vertical {
-    background-color: #6d4559;
+    background-color: #4B0082;
     min-height: 20px;
-    border-radius: 5px;
+    border-radius: 0px;
 }
 
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
@@ -423,32 +1016,546 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
     background: none;
 }
+
+QToolTip {
+    background-color: #FFF5F7;
+    color: #4B0082;
+    border: 2px solid #4B0082;
+    padding: 4px;
+}
 """
 
 
 # ---------------------------------------------------------------------------
-# Tema LCD: visor de cristal líquido verde-oliva, carcaça preta e teclas.
-# Sem sombras, gradientes ou transparências: apenas cores sólidas.
+# Neon Synth: cyberpunk roxo, terminal e barra de progresso ciano.
+# ---------------------------------------------------------------------------
+TEMA_NEON_SYNTH = """
+QMainWindow, QWidget {
+    background-color: #0A0A14;
+    color: #E0B0FF;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 13px;
+}
+
+QWidget#areaPlayer {
+    background-color: #0A0A14;
+}
+
+QFrame#cabecalho {
+    background-color: #0A0A14;
+    border: none;
+    border-bottom: 2px solid #E0B0FF;
+    border-radius: 0px;
+}
+
+QFrame#barraControles {
+    background-color: #0D0D1A;
+    border: 2px solid #E0B0FF;
+}
+
+QLabel#logo {
+    color: #00FFFF;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#relogio {
+    color: #E0B0FF;
+    background-color: #0D0D1A;
+    border: 2px solid #E0B0FF;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#capa {
+    background-color: #0D0D1A;
+    border: 2px solid #E0B0FF;
+    border-radius: 0px;
+    color: #E0B0FF;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#tituloMusica {
+    background: transparent;
+    border: none;
+    color: #E0B0FF;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#artistaMusica {
+    background: transparent;
+    border: none;
+    color: #00FFFF;
+    font-size: 13px;
+}
+
+QLabel#tempo {
+    background: transparent;
+    border: none;
+    color: #00FFFF;
+    min-width: 40px;
+}
+
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #E0B0FF;
+    font-weight: bold;
+}
+
+QLabel#musicaTocando {
+    background-color: #00FFFF;
+    color: #0A0A14;
+    border: none;
+    border-radius: 0px;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
+QPushButton {
+    background-color: #0A0A14;
+    color: #E0B0FF;
+    border: 2px solid #E0B0FF;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-weight: bold;
+}
+
+QPushButton#botaoControle {
+    padding: 10px 20px;
+}
+
+QPushButton#botaoAuxiliar {
+    padding: 7px 14px;
+}
+
+QPushButton#botaoMinimizar {
+    padding: 5px 10px;
+}
+
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #E0B0FF;
+    color: #0A0A14;
+}
+
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
+    background-color: #00FFFF;
+    color: #0A0A14;
+    border-color: #00FFFF;
+}
+
+QPushButton:disabled {
+    color: #6A4C7A;
+    border-color: #6A4C7A;
+}
+
+QTabWidget::pane {
+    background: transparent;
+    border: none;
+}
+
+QTabBar::tab {
+    background-color: #0D0D1A;
+    color: #E0B0FF;
+    border: 2px solid #E0B0FF;
+    border-bottom: none;
+    padding: 8px 18px;
+}
+
+QTabBar::tab:selected {
+    background-color: #E0B0FF;
+    color: #0A0A14;
+}
+
+QTabBar::tab:hover {
+    background-color: #1A1A2E;
+    color: #00FFFF;
+}
+
+QListWidget {
+    background-color: #0D0D1A;
+    color: #E0B0FF;
+    border: 2px solid #E0B0FF;
+    border-radius: 4px;
+    outline: none;
+}
+
+QListWidget::item {
+    padding: 7px;
+    border: none;
+}
+
+QListWidget::item:hover {
+    background-color: #1A1A2E;
+    color: #00FFFF;
+}
+
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
+    background-color: #00FFFF;
+    color: #0A0A14;
+}
+
+QSlider::groove:horizontal {
+    height: 8px;
+    background-color: #1A1A2E;
+    border: none;
+    border-radius: 0px;
+}
+
+QSlider::sub-page:horizontal {
+    background-color: #00FFFF;
+    border-radius: 0px;
+}
+
+QSlider::handle:horizontal {
+    background-color: #00FFFF;
+    border: 2px solid #E0B0FF;
+    width: 16px;
+    margin: -6px 0;
+    border-radius: 0px;
+}
+
+QComboBox {
+    background-color: #0D0D1A;
+    color: #E0B0FF;
+    border: 2px solid #E0B0FF;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #0D0D1A;
+    color: #E0B0FF;
+    border: 2px solid #E0B0FF;
+    selection-background-color: #00FFFF;
+    selection-color: #0A0A14;
+    outline: none;
+}
+
+QStatusBar {
+    background-color: #0A0A14;
+    color: #E0B0FF;
+    border-top: 2px solid #E0B0FF;
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+QScrollBar:vertical {
+    background-color: #0A0A14;
+    width: 12px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #E0B0FF;
+    min-height: 20px;
+    border-radius: 0px;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+QToolTip {
+    background-color: #0D0D1A;
+    color: #E0B0FF;
+    border: 2px solid #E0B0FF;
+    padding: 4px;
+}
+"""
+
+
+# ---------------------------------------------------------------------------
+# Matrix: terminal verde neon, fundo preto e painéis com borda simples.
+# ---------------------------------------------------------------------------
+TEMA_MATRIX = """
+QMainWindow, QWidget {
+    background-color: #000000;
+    color: #00FF00;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 13px;
+}
+
+QWidget#areaPlayer {
+    background-color: #000000;
+}
+
+QFrame#cabecalho {
+    background-color: #000000;
+    border: none;
+    border-bottom: 1px solid #00FF00;
+    border-radius: 0px;
+}
+
+QFrame#barraControles {
+    background-color: #000000;
+    border: 1px solid #00FF00;
+}
+
+QLabel#logo {
+    color: #00FF00;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#relogio {
+    color: #00FF00;
+    background-color: #000000;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+    padding: 4px 10px;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#capa {
+    background-color: #000000;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+    color: #00FF00;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#tituloMusica {
+    background: transparent;
+    border: none;
+    color: #00FF00;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QLabel#artistaMusica {
+    background: transparent;
+    border: none;
+    color: #00FF00;
+    font-size: 13px;
+}
+
+QLabel#tempo {
+    background: transparent;
+    border: none;
+    color: #00FF00;
+    min-width: 40px;
+}
+
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
+    color: #00FF00;
+    font-weight: bold;
+}
+
+QLabel#musicaTocando {
+    background-color: #003B00;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+    padding: 2px 6px;
+    font-weight: bold;
+}
+
+QPushButton {
+    background-color: #000000;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+    padding: 8px 16px;
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-weight: bold;
+}
+
+QPushButton#botaoControle {
+    padding: 10px 20px;
+}
+
+QPushButton#botaoAuxiliar {
+    padding: 7px 12px;
+}
+
+QPushButton#botaoMinimizar {
+    padding: 5px 10px;
+}
+
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #00FF00;
+    color: #000000;
+}
+
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
+    background-color: #008800;
+    color: #000000;
+}
+
+QPushButton:disabled {
+    color: #006600;
+    border-color: #006600;
+}
+
+QTabWidget::pane {
+    background: transparent;
+    border: none;
+}
+
+QTabBar::tab {
+    background-color: #000000;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    border-bottom: none;
+    padding: 7px 16px;
+}
+
+QTabBar::tab:selected {
+    background-color: #00FF00;
+    color: #000000;
+}
+
+QTabBar::tab:hover {
+    background-color: #003B00;
+    color: #00FF00;
+}
+
+QListWidget {
+    background-color: #000000;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+    outline: none;
+}
+
+QListWidget::item {
+    padding: 7px;
+    border: none;
+}
+
+QListWidget::item:hover {
+    background-color: #003B00;
+    color: #00FF00;
+}
+
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
+    background-color: #00FF00;
+    color: #000000;
+}
+
+QSlider::groove:horizontal {
+    height: 4px;
+    background-color: #002200;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+}
+
+QSlider::sub-page:horizontal {
+    background-color: #00FF00;
+    border-radius: 0px;
+}
+
+QSlider::handle:horizontal {
+    background-color: #00FF00;
+    border: none;
+    width: 12px;
+    margin: -4px 0;
+    border-radius: 0px;
+}
+
+QComboBox {
+    background-color: #000000;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    border-radius: 0px;
+    padding: 4px 8px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #000000;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    selection-background-color: #00FF00;
+    selection-color: #000000;
+    outline: none;
+}
+
+QStatusBar {
+    background-color: #000000;
+    color: #00FF00;
+    border-top: 1px solid #00FF00;
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+QScrollBar:vertical {
+    background-color: #000000;
+    width: 10px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #00FF00;
+    min-height: 20px;
+    border-radius: 0px;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+QToolTip {
+    background-color: #000000;
+    color: #00FF00;
+    border: 1px solid #00FF00;
+    padding: 4px;
+}
+"""
+
+
+# ---------------------------------------------------------------------------
+# LCD: carcaça de Game Boy, verde-oliva e painéis pretos com borda grossa.
 # ---------------------------------------------------------------------------
 TEMA_LCD = """
-QMainWindow {
+QMainWindow, QWidget {
     background-color: #8bac0f;
     color: #000000;
     font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
     font-size: 13px;
 }
 
-QWidget {
-    background-color: #8bac0f;
-    color: #000000;
-    font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 13px;
-}
-
-/* Carcaça do aparelho: borda preta grossa ao redor do player. */
 QWidget#areaPlayer {
     background-color: #8bac0f;
-    border: 4px solid #000000;
 }
 
 QFrame#cabecalho {
@@ -458,108 +1565,122 @@ QFrame#cabecalho {
     border-radius: 0px;
 }
 
-QLabel {
+QFrame#barraControles {
     background-color: #8bac0f;
-    color: #000000;
+    border: 4px solid #000000;
 }
 
-QLabel#capa {
+QLabel#logo {
+    color: #000000;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+QLabel#relogio {
+    color: #000000;
     background-color: #8bac0f;
     border: 4px solid #000000;
     border-radius: 0px;
+    padding: 2px 8px;
+    font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#capa {
+    background-color: #000000;
+    border: 4px solid #000000;
+    border-radius: 0px;
+    color: #8bac0f;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#tituloMusica {
+    background: transparent;
+    border: none;
     color: #000000;
     font-size: 22px;
     font-weight: bold;
 }
 
-QLabel#tituloMusica {
-    background-color: #8bac0f;
-    color: #000000;
-    font-size: 18px;
-    font-weight: bold;
-}
-
-QLabel#artistaMusica, QLabel#tempo {
-    background-color: #8bac0f;
+QLabel#artistaMusica {
+    background: transparent;
+    border: none;
     color: #000000;
     font-size: 13px;
 }
 
-QLabel#tituloPainel, QLabel#rotuloPlaylists {
-    background-color: #8bac0f;
+QLabel#tempo {
+    background: transparent;
+    border: none;
+    color: #000000;
+    min-width: 40px;
+}
+
+QLabel#tituloPainel {
+    background: transparent;
+    border: none;
     color: #000000;
     font-weight: bold;
 }
 
-/* Música atual na Fila: bloco preto com texto verde do visor. */
 QLabel#musicaTocando {
     background-color: #000000;
-    color: #8bac0f;
-    border: none;
+    color: #00FF00;
+    border: 2px solid #000000;
     border-radius: 0px;
-    padding: 3px 6px;
+    padding: 2px 6px;
+    font-weight: bold;
 }
 
-/* Teclas físicas do aparelho. */
 QPushButton {
     background-color: #8bac0f;
     color: #000000;
     border: 4px solid #000000;
     border-radius: 0px;
-    padding: 5px 10px;
+    padding: 6px 14px;
     font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
     font-weight: bold;
 }
 
-QPushButton:hover {
-    background-color: #9cbe1a;
+QPushButton#botaoControle {
+    padding: 7px 16px;
+}
+
+QPushButton#botaoAuxiliar {
+    padding: 5px 10px;
+}
+
+QPushButton#botaoMinimizar {
+    padding: 4px 8px;
+}
+
+QPushButton:hover,
+QPushButton#botaoControle:hover,
+QPushButton#botaoAuxiliar:hover,
+QPushButton#botaoMinimizar:hover {
+    background-color: #A3C414;
     color: #000000;
 }
 
-QPushButton:pressed {
-    background-color: #78970d;
-    color: #000000;
-    border: 4px solid #000000;
-}
-
-QPushButton:focus {
-    outline: none;
-}
-
-QListWidget {
-    background-color: #8bac0f;
-    color: #000000;
-    border: 4px solid #000000;
-    border-radius: 0px;
-    outline: none;
-    font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
-    font-size: 13px;
-}
-
-QListWidget::item {
-    background-color: #8bac0f;
-    color: #000000;
-    padding: 3px 5px;
-    border: none;
-}
-
-QListWidget::item:hover {
-    background-color: #9cbe1a;
-    color: #000000;
-}
-
-QListWidget::item:selected,
-QListWidget::item:selected:!active,
-QListWidget::item:selected:hover {
+QPushButton:pressed,
+QPushButton#botaoControle:pressed,
+QPushButton#botaoAuxiliar:pressed,
+QPushButton#botaoMinimizar:pressed {
     background-color: #000000;
     color: #8bac0f;
 }
 
+QPushButton:disabled {
+    color: #556B2F;
+    border-color: #556B2F;
+}
+
 QTabWidget::pane {
-    background-color: #8bac0f;
-    border: 4px solid #000000;
-    border-radius: 0px;
-    top: -4px;
+    background: transparent;
+    border: none;
 }
 
 QTabBar::tab {
@@ -567,10 +1688,7 @@ QTabBar::tab {
     color: #000000;
     border: 4px solid #000000;
     border-bottom: none;
-    border-radius: 0px;
-    padding: 4px 12px;
-    margin-right: -4px;
-    font-weight: bold;
+    padding: 5px 12px;
 }
 
 QTabBar::tab:selected {
@@ -579,74 +1697,75 @@ QTabBar::tab:selected {
 }
 
 QTabBar::tab:hover {
-    background-color: #9cbe1a;
+    background-color: #A3C414;
     color: #000000;
 }
 
-/* Barra de progresso: retângulo preto grosso, sem preenchimento verde. */
-QSlider {
-    background-color: #8bac0f;
+QListWidget {
+    background-color: #000000;
+    color: #8bac0f;
+    border: 4px solid #000000;
+    border-radius: 0px;
     outline: none;
 }
 
-QSlider::groove:horizontal {
-    height: 8px;
+QListWidget::item {
+    padding: 7px;
+    border: none;
+}
+
+QListWidget::item:hover {
+    background-color: #003300;
+    color: #00FF00;
+}
+
+QListWidget::item:selected,
+QListWidget::item:selected:!active {
     background-color: #000000;
+    color: #00FF00;
+}
+
+QSlider::groove:horizontal {
+    height: 10px;
+    background-color: #556B2F;
     border: 4px solid #000000;
     border-radius: 0px;
 }
 
-QSlider::sub-page:horizontal,
-QSlider::add-page:horizontal {
+QSlider::sub-page:horizontal {
     background-color: #000000;
     border-radius: 0px;
 }
 
 QSlider::handle:horizontal {
-    background-color: #8bac0f;
-    border: 3px solid #000000;
-    width: 12px;
-    margin: -5px 0;
+    background-color: #000000;
+    border: none;
+    width: 16px;
+    margin: -6px 0;
     border-radius: 0px;
-}
-
-QSlider::handle:horizontal:hover {
-    background-color: #9cbe1a;
 }
 
 QComboBox {
     background-color: #8bac0f;
     color: #000000;
-    border: 3px solid #000000;
+    border: 4px solid #000000;
     border-radius: 0px;
-    padding: 3px 6px;
-    font-weight: bold;
-}
-
-QComboBox::drop-down {
-    subcontrol-origin: padding;
-    subcontrol-position: top right;
-    width: 20px;
-    background-color: #8bac0f;
-    border-left: 3px solid #000000;
+    padding: 2px 8px;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #8bac0f;
-    color: #000000;
-    border: 3px solid #000000;
+    background-color: #000000;
+    color: #8bac0f;
+    border: 4px solid #000000;
     selection-background-color: #000000;
-    selection-color: #8bac0f;
+    selection-color: #00FF00;
     outline: none;
 }
 
 QStatusBar {
     background-color: #8bac0f;
     color: #000000;
-    border: 4px solid #000000;
-    border-top: none;
-    padding: 0px 6px;
-    font-family: "Courier New", "Liberation Mono", "DejaVu Sans Mono", monospace;
+    border-top: 4px solid #000000;
 }
 
 QStatusBar::item {
@@ -655,9 +1774,8 @@ QStatusBar::item {
 
 QScrollBar:vertical {
     background-color: #8bac0f;
-    width: 14px;
+    width: 12px;
     margin: 0px;
-    border-left: 2px solid #000000;
 }
 
 QScrollBar::handle:vertical {
@@ -668,29 +1786,33 @@ QScrollBar::handle:vertical {
 
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
     height: 0px;
-    background-color: #8bac0f;
 }
 
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
-    background-color: #8bac0f;
+    background: none;
 }
 
 QToolTip {
     background-color: #000000;
-    color: #8bac0f;
-    border: 2px solid #000000;
+    color: #00FF00;
+    border: 2px solid #8bac0f;
+    padding: 4px;
 }
 """
 
 
 # Dicionário usado pela interface para trocar de tema pelo nome.
 TEMAS = {
-    "Matrix": TEMA_MATRIX,
     "Bocchi": TEMA_BOCCHI,
+    "Oyasumi Punpun": TEMA_PUNPUN,
+    "Hotline Miami": TEMA_HOTLINE,
+    "DDLC": TEMA_DDLC,
+    "Neon Synth": TEMA_NEON_SYNTH,
+    "Matrix": TEMA_MATRIX,
     "LCD": TEMA_LCD,
 }
 
 
 def obter_tema(nome: str) -> str:
-    """Retorna o CSS do tema pedido ou o tema Matrix como padrão."""
-    return TEMAS.get(nome, TEMA_MATRIX)
+    """Retorna o CSS do tema pedido ou o tema Bocchi como padrão."""
+    return TEMAS.get(nome, TEMA_BOCCHI)

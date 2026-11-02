@@ -371,7 +371,48 @@ class MiniPlayer(QWidget):
             background-color: #000000;
             color: #8bac0f;
         }
+        
         """,
+        "Red Blood": """
+        QFrame#miniContainer {
+            background-color: #000000;
+            border: 1px solid #FF0000;
+            border-radius: 2px;
+        }
+        QLabel#miniCapa {
+            background-color: #0A0A0A;
+            border: 1px solid #FF0000;
+            border-radius: 0px;
+            color: #FF3333;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #FF3333;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: #330000;
+            color: #FF3333;
+            border: 1px solid #FF0000;
+            border-radius: 2px;
+            padding: 0px;
+            font-family: "DejaVu Sans Mono", "Consolas", monospace;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: #FF0000;
+            color: #000000;
+        }
+        QPushButton:pressed {
+            background-color: #8B0000;
+            color: #FFFFFF;
+        }
+        """
     }
 
     def __init__(self):
@@ -631,6 +672,7 @@ class JanelaPrincipal(QMainWindow):
         self.stack.addWidget(self._criar_tela_ddlc())
         self.stack.addWidget(self._criar_tela_neon_synth())
         self.stack.addWidget(self._criar_tela_matrix())
+        self.stack.addWidget(self._criar_tela_red_blood())
         self.stack.addWidget(self._criar_tela_lcd())
         raiz.addWidget(self.stack, 1)
 
@@ -785,6 +827,13 @@ class JanelaPrincipal(QMainWindow):
                 "proxima": "[ NEXT ]",
                 "embaralhar": "[ SHUFFLE ]",
             },
+            "Red Blood": {
+                "anterior": "[ PREV ]",
+                "play": "[ PLAY ]",
+                "parar": "[ STOP ]",
+                "proxima": "[ NEXT ]",
+                "embaralhar": "[ SHUFFLE ]",
+            },
             "LCD": {
                 "anterior": "◀◀",
                 "play": "▶",
@@ -801,6 +850,7 @@ class JanelaPrincipal(QMainWindow):
             "DDLC": 38,
             "Neon Synth": 38,
             "Matrix": 34,
+            "Red Blood": 34,
             "LCD": 38,
         }
         larguras = {
@@ -810,6 +860,7 @@ class JanelaPrincipal(QMainWindow):
             "DDLC": 82,
             "Neon Synth": 68,
             "Matrix": 74,
+            "Red Blood": 74,
             "LCD": 52,
         }
 
@@ -857,6 +908,10 @@ class JanelaPrincipal(QMainWindow):
                 "adicionar_pasta": "[ ADD FOLDER ]",
                 "limpar_fila": "[ CLEAR ]",
             },
+            "Red Blood": {
+                "adicionar_pasta": "[ ADD FOLDER ]",
+                "limpar_fila": "[ CLEAR ]",
+            },
             "LCD": {
                 "adicionar_pasta": "+ PASTA",
                 "limpar_fila": "LIMPAR",
@@ -873,7 +928,7 @@ class JanelaPrincipal(QMainWindow):
 
     @staticmethod
     def _texto_aba(nome: str, tipo: str) -> str:
-        if nome in {"Hotline Miami", "Neon Synth", "Matrix"}:
+        if nome in {"Hotline Miami", "Neon Synth", "Matrix", "Red Blood"}:
             return "BIBLIOTECA" if tipo == "biblioteca" else "FILA"
         if nome == "LCD":
             return "BIB" if tipo == "biblioteca" else "FILA"
@@ -1262,10 +1317,17 @@ class JanelaPrincipal(QMainWindow):
         return pagina
 
     def _criar_tela_matrix(self) -> QWidget:
+        return self._criar_tela_estilo_matrix("Matrix")
+
+    def _criar_tela_red_blood(self) -> QWidget:
+        """O tema Red Blood reaproveita o layout do Matrix."""
+        return self._criar_tela_estilo_matrix("Red Blood")
+
+    def _criar_tela_estilo_matrix(self, nome: str) -> QWidget:
         """Terminal compacto com playlists à esquerda e listas à direita."""
-        tela = self._criar_componentes_tela("Matrix")
+        tela = self._criar_componentes_tela(nome)
         pagina = QWidget()
-        pagina.setObjectName("paginaMatrix")
+        pagina.setObjectName("pagina" + nome.replace(" ", ""))
 
         raiz = QHBoxLayout(pagina)
         raiz.setContentsMargins(10, 10, 10, 10)
@@ -1295,12 +1357,12 @@ class JanelaPrincipal(QMainWindow):
         direita.addWidget(tela["abas"], 1)
         direita.addLayout(self._criar_linha_progresso(tela))
         direita.addLayout(
-            self._criar_linha_botoes(tela, "Matrix", centralizar=False)
+            self._criar_linha_botoes(tela, nome, centralizar=False)
         )
         raiz.addLayout(direita, 1)
 
         tela["pagina"] = pagina
-        self.telas["Matrix"] = tela
+        self.telas[nome] = tela
         return pagina
 
     def _criar_tela_lcd(self) -> QWidget:
@@ -1769,7 +1831,7 @@ class JanelaPrincipal(QMainWindow):
             self._parar()
 
     def _texto_botao_play(self, nome_tela: str, tocando: bool) -> str:
-        if nome_tela in {"Neon Synth", "Matrix"}:
+        if nome_tela in {"Neon Synth", "Matrix", "Red Blood"}:
             return "[ PAUSE ]" if tocando else "[ PLAY ]"
         if nome_tela in {"Hotline Miami", "LCD"}:
             return "⏸" if tocando else "▶"

@@ -7,24 +7,24 @@ registrá-la no dicionário TEMAS.
 """
 
 # ---------------------------------------------------------------------------
-# Bocchi: creme aconchegante, adesivos e botões arredondados.
+# Bocchi: modo noturno fofo, adesivos e botões arredondados.
 # ---------------------------------------------------------------------------
 TEMA_BOCCHI = """
 QMainWindow, QWidget {
-    background-color: #FDF5E6;
+    background-color: #2B1B24;
     color: #89CFF0;
     font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
     font-size: 13px;
 }
 
 QWidget#areaPlayer {
-    background-color: #FDF5E6;
+    background-color: #2B1B24;
 }
 
 QFrame#cabecalho {
-    background-color: #FDF5E6;
+    background-color: #2B1B24;
     border: none;
-    border-bottom: 2px dotted #FFB6C1;
+    border-bottom: 2px dotted #D89AAF;
     border-radius: 0px;
 }
 
@@ -36,8 +36,8 @@ QLabel#logo {
 
 QLabel#relogio {
     color: #89CFF0;
-    background-color: #FFFFFF;
-    border: 2px dotted #FFB6C1;
+    background-color: #3A2430;
+    border: 2px dotted #D89AAF;
     border-radius: 12px;
     padding: 4px 12px;
     font-family: "DejaVu Sans", "Segoe UI", "Arial", sans-serif;
@@ -46,8 +46,8 @@ QLabel#relogio {
 }
 
 QLabel#capa {
-    background-color: #FFFFFF;
-    border: 3px dotted #FFB6C1;
+    background-color: #3A2430;
+    border: 3px dotted #D89AAF;
     border-radius: 0px;
     color: #89CFF0;
     font-size: 24px;
@@ -85,9 +85,9 @@ QLabel#tituloPainel {
 }
 
 QLabel#musicaTocando {
-    background-color: #FFB6C1;
-    color: #FFFFFF;
-    border: 2px dotted #89CFF0;
+    background-color: #8E4F68;
+    color: #FFF5F5;
+    border: 2px dotted #D89AAF;
     border-radius: 8px;
     padding: 2px 6px;
     font-weight: bold;
@@ -96,7 +96,7 @@ QLabel#musicaTocando {
 QPushButton {
     background-color: #FFB6C1;
     color: #89CFF0;
-    border: 2px solid #FF9EB5;
+    border: 2px solid #C98AA3;
     border-radius: 18px;
     padding: 8px 18px;
     font-weight: bold;
@@ -147,9 +147,9 @@ QTabWidget::pane {
 }
 
 QTabBar::tab {
-    background-color: #FFFFFF;
+    background-color: #3A2430;
     color: #89CFF0;
-    border: 2px dotted #FFB6C1;
+    border: 2px dotted #D89AAF;
     border-bottom: none;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
@@ -157,19 +157,19 @@ QTabBar::tab {
 }
 
 QTabBar::tab:selected {
-    background-color: #FFB6C1;
-    color: #FFFFFF;
+    background-color: #8E4F68;
+    color: #FFF5F5;
 }
 
 QTabBar::tab:hover {
-    background-color: #FFE4EC;
+    background-color: #4A2E3B;
     color: #89CFF0;
 }
 
 QListWidget {
-    background-color: #FFF5F5;
+    background-color: #3E2723;
     color: #89CFF0;
-    border: 3px dotted #FFB6C1;
+    border: 3px dotted #D89AAF;
     border-radius: 14px;
     outline: none;
     padding: 4px;
@@ -181,19 +181,19 @@ QListWidget::item {
 }
 
 QListWidget::item:hover {
-    background-color: #FFF0F5;
+    background-color: #4A2E3B;
 }
 
 QListWidget::item:selected,
 QListWidget::item:selected:!active {
-    background-color: #FFB6C1;
-    color: #FFFFFF;
+    background-color: #8E4F68;
+    color: #FFF5F5;
 }
 
 QSlider::groove:horizontal {
     height: 8px;
-    background-color: #FFFFFF;
-    border: 2px dotted #FFB6C1;
+    background-color: #3A2430;
+    border: 2px dotted #D89AAF;
     border-radius: 4px;
 }
 
@@ -204,26 +204,26 @@ QSlider::sub-page:horizontal {
 
 QSlider::handle:horizontal {
     background-color: #89CFF0;
-    border: 2px solid #FFFFFF;
+    border: 2px solid #2B1B24;
     width: 18px;
     margin: -7px 0;
     border-radius: 9px;
 }
 
 QComboBox {
-    background-color: #FFFFFF;
+    background-color: #3A2430;
     color: #89CFF0;
-    border: 2px dotted #FFB6C1;
+    border: 2px dotted #D89AAF;
     border-radius: 10px;
     padding: 4px 8px;
 }
 
 QComboBox QAbstractItemView {
-    background-color: #FFFFFF;
+    background-color: #3E2723;
     color: #89CFF0;
-    border: 2px dotted #FFB6C1;
-    selection-background-color: #FFB6C1;
-    selection-color: #FFFFFF;
+    border: 2px dotted #D89AAF;
+    selection-background-color: #8E4F68;
+    selection-color: #FFF5F5;
     outline: none;
 }
 
@@ -1916,11 +1916,55 @@ QToolTip {
     color: #00FF00;
     border: 2px solid #8bac0f;
     padding: 4px;
-}
+} 
 """
-
-
-# Dicionário usado pela interface para trocar de tema pelo nome.
+# ---------------------------------------------------------------------------
+# Red Blood: fundo preto e cinza muito escuro, com textos em vermelho sangue e botões vermelhos vivos.
+# ---------------------------------------------------------------------------
+TEMA_RedBlood = """
+	QMainWindow {
+		background-color: #0a0a0a; /* Preto quase puro */
+	}
+	QWidget {
+		color: #ff3333; /* Vermelho sangue para os textos */
+		font-family: 'Courier New'; /* Fonte estilo terminal */
+		font-size: 14px
+	}
+	QListWidget {
+		background-color: #1a0000; /* Vermelho muito escuro quase preto */
+		border: 14px solid #ff0000;
+		padding: 5px;
+	}
+	QListWidget::item:selected {
+		background-color: #8b0000; /* Vermelho escuro para a música selecionada */
+		color: #ffffff
+	}
+	QPushButton {
+		background-color: #330000;
+		border: 1px solid #ff0000;
+		color: #ff3333;
+		padding: 5px 10px;
+		border-radius: 2px;
+	}
+	QPushButton:hover {
+		background-color: #ff0000;
+		color: #000000; /*Texto preto no botão vermelho para dar contraste */
+	}
+	QSlider::groove:horizontal {
+		border: 1px solid #ff0000;
+		height: 8px;
+		background: #1a0000;
+	}
+	QSlider::handle:horizontal {
+		background: #ff0000;
+		width: 12px;
+		margin: -2px 0;
+	}
+	QLabel {
+		color: #ff3333;
+	}
+"""
+	# Dicionário usado pela interface para trocar de tema pelo nome.
 TEMAS = {
     "Bocchi": TEMA_BOCCHI,
     "Oyasumi Punpun": TEMA_PUNPUN,
@@ -1929,6 +1973,7 @@ TEMAS = {
     "Neon Synth": TEMA_NEON_SYNTH,
     "Matrix": TEMA_MATRIX,
     "LCD": TEMA_LCD,
+    "Red Blood": TEMA_RedBlood,
 }
 
 

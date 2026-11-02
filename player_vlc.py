@@ -6,10 +6,75 @@ arquivos, volume e posição) e da extração de capas com mutagen.
 Nenhuma parte da interface deve ser criada aqui.
 """
 
+import ctypes
+import os
 from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QPixmap
+
+
+def _adicionar_ao_ld_library_path(diretorio: Path) -> None:
+    """Inclui um diretório no LD_LIBRARY_PATH sem duplicar entradas."""
+    atual = os.environ.get("LD_LIBRARY_PATH", "")
+    partes = [parte for parte in atual.split(os.pathsep) if parte]
+    caminho = str(diretorio)
+    if caminho not in partes:
+        os.environ["LD_LIBRARY_PATH"] = os.pathsep.join([caminho, *partes])
+
+
+def _primeira_biblioteca(diretorio: Path, padrao: str) -> Path | None:
+    """Retorna a primeira biblioteca que corresponde ao padrão informado."""
+    candidatos = sorted(
+        caminho
+        for caminho in diretorio.glob(padrao)
+        if caminho.is_file() or caminho.is_symlink()
+    )
+    return candidatos[0] if candidatos else None
+
+
+def _configurar_vlc_embutido() -> None:
+    """Aponta o python-vlc para as bibliotecas empacotadas no AppImage.
+
+    O AppRun já exporta LD_LIBRARY_PATH e VLC_PLUGIN_PATH. Esta função
+    reforça a configuração usando as variáveis que o próprio python-vlc
+    consulta ao carregar a libvlc, além de pré-carregar a libvlccore.
+    Fora do AppImage (APPDIR não definido), nada é alterado.
+    """
+    appdir = os.environ.get("APPDIR")
+    if not appdir:
+        return
+
+    diretorio_lib = Path(appdir) / "usr" / "lib"
+    diretorio_plugins = diretorio_lib / "vlc" / "plugins"
+    if not diretorio_lib.is_dir():
+        return
+
+    _adicionar_ao_ld_library_path(diretorio_lib)
+
+    if diretorio_plugins.is_dir():
+        os.environ["VLC_PLUGIN_PATH"] = str(diretorio_plugins)
+        os.environ["PYTHON_VLC_MODULE_PATH"] = str(diretorio_plugins)
+
+    biblioteca_vlc = _primeira_biblioteca(diretorio_lib, "libvlc.so*")
+    biblioteca_core = _primeira_biblioteca(diretorio_lib, "libvlccore.so*")
+
+    if biblioteca_vlc is not None:
+        os.environ["PYTHON_VLC_LIB_PATH"] = str(biblioteca_vlc)
+
+    if biblioteca_core is not None:
+        try:
+            # Carrega o core antes da libvlc para que a dependência seja
+            # resolvida mesmo se o processo não tiver herdado o AppRun.
+            ctypes.CDLL(str(biblioteca_core), mode=ctypes.RTLD_GLOBAL)
+        except OSError as erro:
+            print(
+                "[Lily] Aviso: não foi possível pré-carregar "
+                f"libvlccore: {erro}"
+            )
+
+
+_configurar_vlc_embutido()
 
 # ---------------------------------------------------------------------------
 # Dependências opcionais: se o VLC ou o mutagen não estiverem instalados,

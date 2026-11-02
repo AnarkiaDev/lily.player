@@ -1,0 +1,22 @@
+# Arquivos gerados pelo build do AppImage
+*.AppImage
+AppDir/
+*.AppDir/
+LilyPlayer.AppDir/
+
+# Pastas e arquivos do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+
+# Arquivos de configuração local (para não subir suas pastas de música e histórico)
+config.json
+
+# Arquivos de sistema operacional (lixo)
+.DS_Store
+Thumbs.db

@@ -8,6 +8,7 @@ Nenhuma parte da interface deve ser criada aqui.
 
 import ctypes
 import os
+import sys
 from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
@@ -23,6 +24,15 @@ def _adicionar_ao_ld_library_path(diretorio: Path) -> None:
         os.environ["LD_LIBRARY_PATH"] = os.pathsep.join([caminho, *partes])
 
 
+def _adicionar_ao_path(diretorio: Path) -> None:
+    """Inclui um diretório no PATH sem duplicar entradas."""
+    atual = os.environ.get("PATH", "")
+    partes = [parte for parte in atual.split(os.pathsep) if parte]
+    caminho = str(diretorio)
+    if caminho not in partes:
+        os.environ["PATH"] = os.pathsep.join([caminho, *partes])
+
+
 def _primeira_biblioteca(diretorio: Path, padrao: str) -> Path | None:
     """Retorna a primeira biblioteca que corresponde ao padrão informado."""
     candidatos = sorted(
@@ -33,14 +43,59 @@ def _primeira_biblioteca(diretorio: Path, padrao: str) -> Path | None:
     return candidatos[0] if candidatos else None
 
 
-def _configurar_vlc_embutido() -> None:
-    """Aponta o python-vlc para as bibliotecas empacotadas no AppImage.
+def _configurar_vlc_windows_embutido(base: Path) -> None:
+    """Configura o python-vlc para usar as DLLs extraídas pelo onefile."""
+    diretorio_plugins = base / "vlc" / "plugins"
+    dll_vlc = base / "libvlc.dll"
+    dll_core = base / "libvlccore.dll"
 
-    O AppRun já exporta LD_LIBRARY_PATH e VLC_PLUGIN_PATH. Esta função
-    reforça a configuração usando as variáveis que o próprio python-vlc
-    consulta ao carregar a libvlc, além de pré-carregar a libvlccore.
-    Fora do AppImage (APPDIR não definido), nada é alterado.
+    _adicionar_ao_path(base)
+
+    # No Windows atual, add_dll_directory é a forma correta de permitir
+    # que libvlc.dll encontre libvlccore.dll e as demais dependências.
+    if hasattr(os, "add_dll_directory"):
+        try:
+            os.add_dll_directory(str(base))
+        except OSError as erro:
+            print(
+                "[Lily] Aviso: não foi possível registrar o diretório "
+                f"das DLLs do VLC: {erro}"
+            )
+
+    if diretorio_plugins.is_dir():
+        os.environ["VLC_PLUGIN_PATH"] = str(diretorio_plugins)
+        os.environ["PYTHON_VLC_MODULE_PATH"] = str(diretorio_plugins)
+
+    if dll_vlc.is_file():
+        os.environ["PYTHON_VLC_LIB_PATH"] = str(dll_vlc)
+
+    if dll_core.is_file():
+        try:
+            # Pré-carrega o core antes da libvlc no executável onefile.
+            ctypes.WinDLL(str(dll_core))
+        except (AttributeError, OSError) as erro:
+            print(
+                "[Lily] Aviso: não foi possível pré-carregar "
+                f"libvlccore.dll: {erro}"
+            )
+
+
+def _configurar_vlc_embutido() -> None:
+    """Aponta o python-vlc para as bibliotecas embutidas no pacote.
+
+    No Windows, o PyInstaller extrai o executável onefile em
+    ``sys._MEIPASS``; as DLLs e a pasta de plugins do VLC ficam lá.
+    No Linux/AppImage, os arquivos ficam em ``APPDIR/usr/lib``.
+    Fora desses ambientes, nada é alterado.
     """
+    if (
+        sys.platform == "win32"
+        and getattr(sys, "frozen", False)
+        and hasattr(sys, "_MEIPASS")
+    ):
+        _configurar_vlc_windows_embutido(Path(sys._MEIPASS))
+        return
+
     appdir = os.environ.get("APPDIR")
     if not appdir:
         return

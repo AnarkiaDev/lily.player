@@ -63,6 +63,23 @@ EXTENSOES_AUDIO = {
 }
 
 
+def _capa_quadrada(pixmap, lado: int):
+    """Preenche um quadrado de `lado` px com a capa e recorta o centro.
+
+    Assim a arte ocupa todo o espaço, sem distorcer e sem bandas
+    transparentes quando a imagem original não é quadrada.
+    """
+    escalado = pixmap.scaled(
+        lado,
+        lado,
+        Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+        Qt.TransformationMode.SmoothTransformation,
+    )
+    x = max(0, (escalado.width() - lado) // 2)
+    y = max(0, (escalado.height() - lado) // 2)
+    return escalado.copy(x, y, lado, lado)
+
+
 class BarraStatus(QStatusBar):
     """Barra de status com suporte opcional a textos em caixa alta."""
 
@@ -507,13 +524,7 @@ class MiniPlayer(QWidget):
 
         if capa is not None and not capa.isNull():
             self.capa.clear()
-            self.capa.setPixmap(
-                capa.scaled(
-                    self.capa.size(),
-                    Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation,
-                )
-            )
+            self.capa.setPixmap(_capa_quadrada(capa, self.capa.width()))
         else:
             self.capa.clear()
             self.capa.setText("LILY")
@@ -649,7 +660,9 @@ class JanelaPrincipal(QMainWindow):
     def _montar_interface(self) -> None:
         self.setWindowTitle("Lily")
         self.resize(1050, 760)
-        self.setMinimumSize(860, 620)
+        # Altura mínima de 700: abaixo disso as telas com capa grande e tudo
+        # empilhado (Bocchi, DDLC) não cabem e os widgets se sobrepõem.
+        self.setMinimumSize(860, 700)
         self.setStatusBar(BarraStatus(self))
 
         central = QWidget()
@@ -757,6 +770,7 @@ class JanelaPrincipal(QMainWindow):
         tela["artista_musica"].setWordWrap(True)
 
         tela["lista_playlists"] = QListWidget()
+        self._preparar_lista(tela["lista_playlists"])
         tela["lista_playlists"].setToolTip(
             "Clique em uma pasta para carregar as músicas na Biblioteca."
         )
@@ -875,10 +889,27 @@ class JanelaPrincipal(QMainWindow):
                 fonte.setBold(True)
                 botao.setFont(fonte)
 
+            # Garante que o rótulo nunca seja cortado: o piso de largura
+            # passa a ser o maior entre o valor do tema e o que a fonte exige.
+            preciso = botao.fontMetrics().horizontalAdvance(texto) + 30
+            botao.setMinimumWidth(max(larguras[nome], preciso))
+
             botao.setCursor(Qt.CursorShape.PointingHandCursor)
             tela[f"botao_{chave}"] = botao
 
         return tela
+
+    @staticmethod
+    def _preparar_lista(lista: QListWidget) -> None:
+        """Ajustes comuns a todas as listas: sem rolagem horizontal, nomes
+        longos truncados com reticências e rolagem vertical suave."""
+        lista.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        lista.setTextElideMode(Qt.TextElideMode.ElideRight)
+        lista.setWordWrap(False)
+        lista.setUniformItemSizes(True)
+        lista.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
 
     @staticmethod
     def _texto_auxiliar(nome: str, tipo: str) -> str:
@@ -957,6 +988,7 @@ class JanelaPrincipal(QMainWindow):
         barra.addStretch()
 
         tela["lista_biblioteca"] = QListWidget()
+        self._preparar_lista(tela["lista_biblioteca"])
         tela["lista_biblioteca"].setToolTip(
             "Duplo clique toca a playlist inteira embaralhada, "
             "começando por esta música."
@@ -987,6 +1019,7 @@ class JanelaPrincipal(QMainWindow):
         barra.addWidget(tela["botao_limpar_fila"])
 
         tela["lista_fila"] = QListWidget()
+        self._preparar_lista(tela["lista_fila"])
         tela["lista_fila"].setToolTip(
             "Clique duas vezes em uma música da Fila para tocar."
         )
@@ -1103,7 +1136,7 @@ class JanelaPrincipal(QMainWindow):
         raiz.setSpacing(56)
 
         esquerda_widget = QWidget()
-        esquerda_widget.setFixedWidth(360)
+        esquerda_widget.setMinimumWidth(360)
         esquerda = QVBoxLayout(esquerda_widget)
         esquerda.setContentsMargins(0, 0, 0, 0)
         esquerda.setSpacing(6)
@@ -1745,11 +1778,7 @@ class JanelaPrincipal(QMainWindow):
         capa = self.player.extrair_capa(caminho)
         if capa is not None and not capa.isNull():
             tela["capa"].setPixmap(
-                capa.scaled(
-                    tela["capa"].size(),
-                    Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation,
-                )
+                _capa_quadrada(capa, tela["capa"].width())
             )
         else:
             tela["capa"].setText("LILY")

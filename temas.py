@@ -1475,7 +1475,7 @@ QLabel#tituloMusica {
     background: transparent;
     border: none;
     color: #00FF00;
-    font-size: 22px;
+    font-size: 14px;
     font-weight: bold;
 }
 
@@ -1733,7 +1733,7 @@ QLabel#tituloMusica {
     background: transparent;
     border: none;
     color: #000000;
-    font-size: 22px;
+    font-size: 14px;
     font-weight: bold;
 }
 

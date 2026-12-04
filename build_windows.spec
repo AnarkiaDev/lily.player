@@ -114,6 +114,17 @@ for arquivo in VLC_PLUGINS_DIR.rglob("*"):
     datas.append((str(arquivo), str(destino)))
 
 # ---------------------------------------------------------------------------
+# Fontes embarcadas (ex.: GoodLookingFont, usada pelo tema Y2K). Vão para
+# _MEIPASS/fonts, de onde main.py as carrega via QFontDatabase.
+# ---------------------------------------------------------------------------
+FONTS_DIR = PROJECT_DIR / "fonts"
+if FONTS_DIR.is_dir():
+    for arquivo in FONTS_DIR.iterdir():
+        if arquivo.is_file() and arquivo.suffix.lower() in (".ttf", ".otf"):
+            datas.append((str(arquivo), "fonts"))
+            print(f"[build_windows] Fonte embarcada: {arquivo.name}")
+
+# ---------------------------------------------------------------------------
 # Análise e executável único.
 # ---------------------------------------------------------------------------
 a = Analysis(

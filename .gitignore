@@ -20,3 +20,7 @@ config.json
 # Arquivos de sistema operacional (lixo)
 .DS_Store
 Thumbs.db
+
+# Artefatos de build do PyInstaller
+build/
+dist/

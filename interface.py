@@ -23,9 +23,20 @@ A lógica de reprodução fica em player_vlc.py e a de configuração em
 config_manager.py; aqui apenas conectamos as duas coisas à interface.
 """
 
+import math
+import random
 from pathlib import Path
 
-from PyQt6.QtCore import QDateTime, QEvent, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QDateTime, QEvent, QPointF, QRectF, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import (
+    QColor,
+    QLinearGradient,
+    QPainter,
+    QPen,
+    QPixmap,
+    QPolygonF,
+    QRadialGradient,
+)
 from PyQt6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -78,6 +89,389 @@ def _capa_quadrada(pixmap, lado: int):
     x = max(0, (escalado.width() - lado) // 2)
     y = max(0, (escalado.height() - lado) // 2)
     return escalado.copy(x, y, lado, lado)
+
+
+# ---------------------------------------------------------------------------
+# Fundo temático animado.
+#
+# Cada tema tem uma cor base + um motivo decorativo pintado atrás da
+# interface, usando SOMENTE a paleta daquele tema. A arte estática é assada
+# uma única vez num QPixmap (cache); a cada quadro só a animação leve é
+# redesenhada por cima — por isso o custo de CPU é baixo.
+#
+# base, motivo, [cores de destaque]  (todas da paleta original do tema)
+# ---------------------------------------------------------------------------
+FUNDOS = {
+    "Bocchi": ("#2B1B24", "estrelas", ["#FFB6C1", "#D89AAF", "#8E4F68"]),
+    "Oyasumi Punpun": ("#000000", "vazio", ["#333333", "#EEEEAA", "#A0B0A0"]),
+    "Hotline Miami": ("#1A0B2E", "grid", ["#FF00FF", "#00FFFF", "#240F3D"]),
+    "DDLC": ("#FFC0CB", "coracoes", ["#FF6961", "#FFFFFF", "#4B0082"]),
+    "Neon Synth": ("#0A0A14", "sintetizador", ["#00FFFF", "#E0B0FF", "#1A1A2E"]),
+    "Matrix": ("#000000", "chuva", ["#00FF00", "#008800", "#003B00"]),
+    "LCD": ("#8bac0f", "matriz", ["#000000", "#556B2F", "#003300"]),
+    "Red Blood": ("#0a0a0a", "brasas", ["#ff0000", "#8b0000", "#330000"]),
+    "Y2K": ("#AEE2FF", "bolhas", ["#FFFFFF", "#2E8BFF", "#B16CF0"]),
+}
+
+
+class FundoTematico(QWidget):
+    """Área central que se pinta sozinha: cor base da paleta + motivo
+    decorativo com animação leve. Os widgets de conteúdo ficam por cima com
+    fundo transparente, então a arte aparece nos espaços vazios.
+    """
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("areaPlayer")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
+        self._tema = "Bocchi"
+        self._base = QColor("#2B1B24")
+        self._motivo = "estrelas"
+        self._cores = [QColor("#FFB6C1"), QColor("#D89AAF"), QColor("#8E4F68")]
+        self._t = 0
+        self._cache: QPixmap | None = None
+        self._part: list[tuple] = []
+        self._gerar_particulas()
+        self._timer = QTimer(self)
+        self._timer.setInterval(55)  # ~18 fps: movimento suave e barato
+        self._timer.timeout.connect(self._tick)
+
+    # -- ciclo de vida: só anima enquanto visível --
+    def showEvent(self, e) -> None:
+        super().showEvent(e)
+        if not self._timer.isActive():
+            self._timer.start()
+
+    def hideEvent(self, e) -> None:
+        super().hideEvent(e)
+        self._timer.stop()
+
+    def _tick(self) -> None:
+        self._t += 1
+        self.update()
+
+    def definir_tema(self, nome: str) -> None:
+        base, motivo, cores = FUNDOS.get(nome, FUNDOS["Bocchi"])
+        self._tema = nome
+        self._base = QColor(base)
+        self._motivo = motivo
+        self._cores = [QColor(c) for c in cores]
+        self._gerar_particulas()
+        self._cache = None
+        self.update()
+
+    def _gerar_particulas(self) -> None:
+        # Poucas partículas, posições pseudo-aleatórias fixas (determinístico,
+        # sem alocar nada por quadro).
+        r = random.Random(42)
+        n = 3 if self._motivo == "vazio" else 26
+        self._part = [
+            (r.random(), r.random(), 0.3 + r.random(), r.random(),
+             r.random() * 6.283)
+            for _ in range(n)
+        ]
+
+    # -- pintura --
+    def paintEvent(self, _) -> None:
+        w, h = self.width(), self.height()
+        if w <= 0 or h <= 0:
+            return
+        if self._cache is None or self._cache.size() != self.size():
+            self._construir_cache(w, h)
+        p = QPainter(self)
+        p.drawPixmap(0, 0, self._cache)
+        anim = getattr(self, f"_anim_{self._motivo}", None)
+        if anim:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            anim(p, w, h)
+        p.end()
+
+    def _construir_cache(self, w: int, h: int) -> None:
+        pm = QPixmap(w, h)
+        q = QPainter(pm)
+        if self._tema == "Y2K":
+            g = QLinearGradient(0, 0, 0, h)
+            g.setColorAt(0, QColor("#AEE2FF"))
+            g.setColorAt(0.5, QColor("#CDEBFF"))
+            g.setColorAt(1, QColor("#E6F5FF"))
+            q.fillRect(0, 0, w, h, g)
+        else:
+            q.fillRect(0, 0, w, h, self._base)
+        q.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        estatico = getattr(self, f"_static_{self._motivo}", None)
+        if estatico:
+            estatico(q, w, h)
+        q.end()
+        self._cache = pm
+
+    # ------------------------------------------------------------------
+    # Formas auxiliares
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _cor(base: QColor, alpha: int) -> QColor:
+        c = QColor(base)
+        c.setAlpha(alpha)
+        return c
+
+    def _coracao(self, p, cx, cy, s, cor) -> None:
+        p.setBrush(cor)
+        p.setPen(Qt.PenStyle.NoPen)
+        r = s * 0.5
+        p.drawEllipse(QPointF(cx - r * 0.5, cy - r * 0.3), r * 0.6, r * 0.6)
+        p.drawEllipse(QPointF(cx + r * 0.5, cy - r * 0.3), r * 0.6, r * 0.6)
+        tri = QPolygonF([
+            QPointF(cx - r * 0.98, cy - r * 0.02),
+            QPointF(cx + r * 0.98, cy - r * 0.02),
+            QPointF(cx, cy + r * 1.05),
+        ])
+        p.drawPolygon(tri)
+
+    def _estrela(self, p, cx, cy, s, cor) -> None:
+        p.setBrush(cor)
+        p.setPen(Qt.PenStyle.NoPen)
+        poly = QPolygonF([
+            QPointF(cx, cy - s), QPointF(cx + s * 0.26, cy - s * 0.26),
+            QPointF(cx + s, cy), QPointF(cx + s * 0.26, cy + s * 0.26),
+            QPointF(cx, cy + s), QPointF(cx - s * 0.26, cy + s * 0.26),
+            QPointF(cx - s, cy), QPointF(cx - s * 0.26, cy - s * 0.26),
+        ])
+        p.drawPolygon(poly)
+
+    # ------------------------------------------------------------------
+    # Motivos — parte ESTÁTICA (assada no cache)
+    # ------------------------------------------------------------------
+    def _static_grid(self, q, w, h) -> None:
+        mag, cya = self._cores[0], self._cores[1]
+        hy = h * 0.52
+        r = min(w, h) * 0.20
+        cx = w * 0.5
+        # sol com degradê ciano->magenta, recortado no horizonte
+        q.save()
+        q.setClipRect(QRectF(0, 0, w, hy))
+        g = QLinearGradient(0, hy - r, 0, hy + r)
+        g.setColorAt(0, QColor(cya))
+        g.setColorAt(1, QColor(mag))
+        q.setPen(Qt.PenStyle.NoPen)
+        q.setBrush(g)
+        q.drawEllipse(QPointF(cx, hy), r, r)
+        # "persianas" do sol (faixas na cor base)
+        for k in range(4):
+            yy = hy - r * 0.15 + k * (r * 0.17)
+            q.fillRect(int(cx - r), int(yy), int(2 * r),
+                       max(2, int(r * 0.05)), self._base)
+        q.restore()
+        # linhas verticais convergindo ao ponto de fuga
+        pen = QPen(self._cor(mag, 90))
+        pen.setWidth(1)
+        q.setPen(pen)
+        vp = QPointF(cx, hy)
+        for i in range(-7, 8):
+            x = cx + i * (w * 0.5 / 7)
+            q.drawLine(QPointF(x, h), vp)
+        # linha do horizonte
+        pen.setColor(self._cor(cya, 160))
+        q.setPen(pen)
+        q.drawLine(QPointF(0, hy), QPointF(w, hy))
+
+    def _static_sintetizador(self, q, w, h) -> None:
+        lav = self._cores[1]
+        pen = QPen(self._cor(lav, 34))
+        pen.setWidth(1)
+        q.setPen(pen)
+        gs = 48
+        x = 0
+        while x < w:
+            q.drawLine(x, 0, x, h)
+            x += gs
+        y = 0
+        while y < h:
+            q.drawLine(0, y, w, y)
+            y += gs
+
+    def _static_matriz(self, q, w, h) -> None:
+        # Pontos de LCD (assados uma vez — custo zero por quadro).
+        dark = self._cores[0]
+        q.setPen(Qt.PenStyle.NoPen)
+        q.setBrush(self._cor(dark, 30))
+        gs = 11
+        y = 0
+        while y < h:
+            x = 0
+            while x < w:
+                q.drawEllipse(x, y, 2, 2)
+                x += gs
+            y += gs
+
+    def _static_estrelas(self, q, w, h) -> None:
+        # Poá fofo bem sutil ao fundo.
+        rosa = self._cores[1]
+        q.setPen(Qt.PenStyle.NoPen)
+        q.setBrush(self._cor(rosa, 24))
+        gs = 46
+        row = 0
+        y = 10
+        while y < h:
+            x = 10 + (gs // 2 if row % 2 else 0)
+            while x < w:
+                q.drawEllipse(x, y, 4, 4)
+                x += gs
+            y += gs
+            row += 1
+
+    def _static_coracoes(self, q, w, h) -> None:
+        # Marca d'água de corações.
+        indigo = self._cores[2]
+        gs = 92
+        row = 0
+        y = 30
+        while y < h:
+            x = 40 + (gs // 2 if row % 2 else 0)
+            while x < w:
+                self._coracao(q, x, y, 20, self._cor(indigo, 18))
+                x += gs
+            y += gs
+            row += 1
+
+    def _static_brasas(self, q, w, h) -> None:
+        # Brilho vermelho subindo do rodapé (vinheta quente).
+        vermelho = self._cores[0]
+        g = QRadialGradient(w * 0.5, h * 1.05, w * 0.7)
+        g.setColorAt(0.0, self._cor(vermelho, 60))
+        g.setColorAt(0.5, self._cor(self._cores[2], 30))
+        g.setColorAt(1.0, self._cor(vermelho, 0))
+        q.fillRect(0, 0, w, h, g)
+
+    def _static_bolhas(self, q, w, h) -> None:
+        # Reflexos de vidro suaves (Y2K).
+        branco = self._cores[0]
+        for cx, cy, r in ((w * 0.2, h * 0.25, w * 0.28),
+                          (w * 0.85, h * 0.7, w * 0.3)):
+            g = QRadialGradient(cx, cy, r)
+            g.setColorAt(0, self._cor(branco, 70))
+            g.setColorAt(1, self._cor(branco, 0))
+            q.fillRect(0, 0, w, h, g)
+
+    def _static_vazio(self, q, w, h) -> None:
+        # Punpun: quase nada — uma régua horizontal fantasma.
+        q.setPen(QPen(self._cor(self._cores[0], 70)))
+        q.drawLine(0, int(h * 0.5), w, int(h * 0.5))
+
+    # ------------------------------------------------------------------
+    # Motivos — parte ANIMADA (leve, por quadro)
+    # ------------------------------------------------------------------
+    def _anim_chuva(self, p, w, h) -> None:
+        cols = min(len(self._part), max(8, w // 26))
+        step = w / cols
+        head, mid, dim = self._cores
+        tt = self._t * 0.02
+        cell = 15
+        p.setPen(Qt.PenStyle.NoPen)
+        for i in range(cols):
+            x, base, spd, siz, ph = self._part[i]
+            yhead = ((base + tt * spd) % 1.0) * (h + 120) - 60
+            cx = int(i * step + step * 0.35)
+            for k in range(6):
+                yy = yhead - k * cell
+                if yy < -cell or yy > h:
+                    continue
+                cor = head if k == 0 else (mid if k < 3 else dim)
+                p.fillRect(cx, int(yy), 3, cell - 4,
+                           self._cor(cor, max(28, 230 - k * 40)))
+
+    def _anim_grid(self, p, w, h) -> None:
+        cya = self._cores[1]
+        hy = h * 0.52
+        pen = QPen(self._cor(cya, 90))
+        pen.setWidth(1)
+        p.setPen(pen)
+        off = (self._t * 0.012) % 1.0
+        for k in range(1, 12):
+            f = (k + off) / 12.0
+            y = hy + (h - hy) * f * f
+            p.drawLine(QPointF(0, y), QPointF(w, y))
+
+    def _anim_coracoes(self, p, w, h) -> None:
+        coral, branco = self._cores[0], self._cores[1]
+        tt = self._t * 0.014
+        for i, (x, base, spd, siz, ph) in enumerate(self._part):
+            y = (1 - ((base + tt * spd) % 1.0)) * h
+            xx = x * w + math.sin(tt * 2 + ph) * 16
+            s = 10 + siz * 14
+            cor = coral if i % 3 else branco
+            self._coracao(p, xx, y, s, self._cor(cor, 60 + int(siz * 70)))
+
+    def _anim_estrelas(self, p, w, h) -> None:
+        brilho, rosa, escuro = self._cores
+        tt = self._t * 0.01
+        for i, (x, base, spd, siz, ph) in enumerate(self._part):
+            y = ((base + tt * spd) % 1.0) * h
+            xx = x * w + math.sin(tt + ph) * 8
+            tw = 0.5 + 0.5 * math.sin(self._t * 0.12 + ph)
+            s = 3 + siz * 5
+            cor = brilho if i % 2 else rosa
+            self._estrela(p, xx, y, s, self._cor(cor, int(50 + tw * 150)))
+
+    def _anim_sintetizador(self, p, w, h) -> None:
+        cya, lav = self._cores[0], self._cores[1]
+        p.setPen(Qt.PenStyle.NoPen)
+        tt = self._t * 0.02
+        for i, (x, base, spd, siz, ph) in enumerate(self._part):
+            y = (1 - ((base + tt * spd) % 1.0)) * h
+            xx = x * w + math.sin(tt + ph) * 10
+            cor = cya if i % 2 else lav
+            r = 2 + siz * 3
+            p.setBrush(self._cor(cor, 120 + int(siz * 100)))
+            p.drawEllipse(QPointF(xx, y), r, r)
+        sy = (self._t * 2) % (h + 40) - 20
+        p.fillRect(0, int(sy), w, 2, self._cor(cya, 45))
+
+    def _anim_matriz(self, p, w, h) -> None:
+        verde = self._cores[2]
+        # Alguns pixels piscam em verde-tela.
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(self._cor(QColor("#00FF00"), 150))
+        fase = self._t // 6
+        for i, (x, base, spd, siz, ph) in enumerate(self._part):
+            if (fase + i) % 5 != 0:
+                continue
+            p.drawEllipse(int(x * w), int(base * h), 3, 3)
+        sy = (self._t * 3) % (h + 20) - 10
+        p.fillRect(0, int(sy), w, 11, self._cor(verde, 26))
+
+    def _anim_brasas(self, p, w, h) -> None:
+        faisca, meio = self._cores[0], self._cores[1]
+        tt = self._t * 0.016
+        p.setPen(Qt.PenStyle.NoPen)
+        for i, (x, base, spd, siz, ph) in enumerate(self._part):
+            y = (1 - ((base + tt * spd) % 1.0)) * h
+            xx = x * w + math.sin(tt * 1.5 + ph) * 14
+            r = 1.5 + siz * 2.5
+            vida = (base + tt * spd) % 1.0  # some ao subir
+            cor = faisca if i % 2 else meio
+            p.setBrush(self._cor(cor, int(30 + (1 - vida) * 170)))
+            p.drawEllipse(QPointF(xx, y), r, r)
+
+    def _anim_bolhas(self, p, w, h) -> None:
+        branco, azul = self._cores[0], self._cores[1]
+        tt = self._t * 0.012
+        for i, (x, base, spd, siz, ph) in enumerate(self._part):
+            y = (1 - ((base + tt * spd) % 1.0)) * (h + 60) - 30
+            xx = x * w + math.sin(tt * 1.4 + ph) * 18
+            r = 6 + siz * 20
+            p.setPen(QPen(self._cor(azul, 70)))
+            p.setBrush(self._cor(branco, 50))
+            p.drawEllipse(QPointF(xx, y), r, r)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(self._cor(branco, 150))
+            p.drawEllipse(QPointF(xx - r * 0.3, y - r * 0.3), r * 0.22, r * 0.22)
+
+    def _anim_vazio(self, p, w, h) -> None:
+        # Um único ponto solitário cruzando bem devagar.
+        amarelo = self._cores[1]
+        x = ((self._t * 0.6) % (w + 40)) - 20
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(self._cor(amarelo, 90))
+        p.drawEllipse(QPointF(x, h * 0.5), 3, 3)
 
 
 class BarraStatus(QStatusBar):
@@ -429,6 +823,48 @@ class MiniPlayer(QWidget):
             background-color: #8B0000;
             color: #FFFFFF;
         }
+        """,
+        "Y2K": """
+        QFrame#miniContainer {
+            background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 #D6F0FF, stop:1 #AEE2FF);
+            border: 2px solid #FFFFFF;
+            border-radius: 14px;
+        }
+        QLabel#miniCapa {
+            background-color: rgba(255, 255, 255, 0.85);
+            border: 2px solid #FFFFFF;
+            border-radius: 10px;
+            color: #2E8BFF;
+            font-size: 17px;
+            font-weight: bold;
+        }
+        QLabel#miniTitulo {
+            background-color: transparent;
+            color: #17314D;
+            font-family: "GoodLookingFont", "Verdana", sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        QPushButton {
+            background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 #FFFFFF, stop:0.5 #DCEEFF, stop:0.51 #B9DAFF, stop:1 #99C7FF);
+            color: #17314D;
+            border: 1px solid #FFFFFF;
+            border-radius: 12px;
+            padding: 0px;
+            font-weight: bold;
+        }
+        QPushButton:hover {
+            background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 #FFFFFF, stop:0.5 #F0DEFF, stop:1 #C79BFF);
+            color: #3A1D5C;
+        }
+        QPushButton:pressed {
+            background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 #99C7FF, stop:1 #FFFFFF);
+            color: #17314D;
+        }
         """
     }
 
@@ -665,8 +1101,8 @@ class JanelaPrincipal(QMainWindow):
         self.setMinimumSize(860, 700)
         self.setStatusBar(BarraStatus(self))
 
-        central = QWidget()
-        central.setObjectName("areaPlayer")
+        central = FundoTematico()
+        self.fundo = central
         self.setCentralWidget(central)
 
         raiz = QVBoxLayout(central)
@@ -687,6 +1123,7 @@ class JanelaPrincipal(QMainWindow):
         self.stack.addWidget(self._criar_tela_matrix())
         self.stack.addWidget(self._criar_tela_red_blood())
         self.stack.addWidget(self._criar_tela_lcd())
+        self.stack.addWidget(self._criar_tela_y2k())
         raiz.addWidget(self.stack, 1)
 
         self.statusBar().showMessage("Pronto.")
@@ -855,6 +1292,13 @@ class JanelaPrincipal(QMainWindow):
                 "proxima": "▶▶",
                 "embaralhar": "⇄",
             },
+            "Y2K": {
+                "anterior": "Anterior",
+                "play": "Tocar",
+                "parar": "Parar",
+                "proxima": "Próxima",
+                "embaralhar": "Shuffle",
+            },
         }
 
         alturas = {
@@ -866,6 +1310,7 @@ class JanelaPrincipal(QMainWindow):
             "Matrix": 34,
             "Red Blood": 34,
             "LCD": 38,
+            "Y2K": 44,
         }
         larguras = {
             "Bocchi": 92,
@@ -876,6 +1321,7 @@ class JanelaPrincipal(QMainWindow):
             "Matrix": 74,
             "Red Blood": 74,
             "LCD": 52,
+            "Y2K": 96,
         }
 
         for chave, texto in textos[nome].items():
@@ -946,6 +1392,10 @@ class JanelaPrincipal(QMainWindow):
             "LCD": {
                 "adicionar_pasta": "+ PASTA",
                 "limpar_fila": "LIMPAR",
+            },
+            "Y2K": {
+                "adicionar_pasta": "Adicionar pasta",
+                "limpar_fila": "Limpar fila",
             },
         }
         return textos[nome][tipo]
@@ -1451,6 +1901,38 @@ class JanelaPrincipal(QMainWindow):
         self.telas["LCD"] = tela
         return pagina
 
+    def _criar_tela_y2k(self) -> QWidget:
+        """Hero lustroso: capa grande centralizada, info e listas lado a lado."""
+        tela = self._criar_componentes_tela("Y2K")
+        pagina = QWidget()
+        pagina.setObjectName("paginaY2K")
+
+        raiz = QVBoxLayout(pagina)
+        raiz.setContentsMargins(22, 16, 22, 16)
+        raiz.setSpacing(10)
+
+        tela["capa"].setFixedSize(200, 200)
+        raiz.addWidget(tela["capa"], 0, Qt.AlignmentFlag.AlignHCenter)
+
+        tela["titulo_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tela["artista_musica"].setAlignment(Qt.AlignmentFlag.AlignCenter)
+        raiz.addWidget(tela["titulo_musica"])
+        raiz.addWidget(tela["artista_musica"])
+        raiz.addLayout(self._criar_linha_progresso(tela))
+        raiz.addLayout(self._criar_linha_botoes(tela, "Y2K"))
+
+        inferior = QHBoxLayout()
+        inferior.setSpacing(14)
+        painel = self._criar_painel_playlists(tela, "Playlists")
+        painel.setFixedWidth(220)
+        inferior.addWidget(painel)
+        inferior.addWidget(tela["abas"], 1)
+        raiz.addLayout(inferior, 1)
+
+        tela["pagina"] = pagina
+        self.telas["Y2K"] = tela
+        return pagina
+
     # ------------------------------------------------------------------
     # Sinais
     # ------------------------------------------------------------------
@@ -1508,6 +1990,9 @@ class JanelaPrincipal(QMainWindow):
         self.setStyleSheet(css)
         self.tema_atual = nome
         self.config.tema = nome
+
+        if hasattr(self, "fundo"):
+            self.fundo.definir_tema(nome)
 
         if hasattr(self, "miniplayer"):
             self.miniplayer.aplicar_tema(nome)

@@ -24,3 +24,6 @@ Thumbs.db
 # Artefatos de build do PyInstaller
 build/
 dist/
+
+# Preferências locais do Terminal Assistant (tema e aba escolhidos)
+preferencias.json

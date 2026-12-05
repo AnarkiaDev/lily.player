@@ -125,6 +125,15 @@ if FONTS_DIR.is_dir():
             print(f"[build_windows] Fonte embarcada: {arquivo.name}")
 
 # ---------------------------------------------------------------------------
+# Ícone: o .ico vai no executável; o .svg/.png vão para _MEIPASS/icones,
+# de onde main.py define o ícone das janelas.
+# ---------------------------------------------------------------------------
+ICONES_DIR = PROJECT_DIR / "icones"
+for nome in ("lily.svg", "lily.png"):
+    if (ICONES_DIR / nome).is_file():
+        datas.append((str(ICONES_DIR / nome), "icones"))
+
+# ---------------------------------------------------------------------------
 # Análise e executável único.
 # ---------------------------------------------------------------------------
 a = Analysis(
@@ -159,7 +168,7 @@ opcoes_exe = {
     "entitlements_file": None,
 }
 
-icone = PROJECT_DIR / "lily.ico"
+icone = ICONES_DIR / "lily.ico"
 if icone.is_file():
     opcoes_exe["icon"] = str(icone)
 

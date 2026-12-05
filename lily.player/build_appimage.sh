@@ -82,6 +82,9 @@ rm -rf \
     --workpath "$BUILD_DIR/pyinstaller-build" \
     --specpath "$BUILD_DIR" \
     --paths "$PROJECT_DIR" \
+    --add-data "$PROJECT_DIR/fonts:fonts" \
+    --add-data "$PROJECT_DIR/icones/lily.svg:icones" \
+    --add-data "$PROJECT_DIR/icones/lily.png:icones" \
     "$PROJECT_DIR/main.py"
 
 mkdir -p "$APPDIR/usr/bin/lily" "$APPDIR/usr/lib"
@@ -222,15 +225,8 @@ EOF
 cp "$APPDIR/$APP_ID.desktop" \
     "$APPDIR/usr/share/applications/$APP_ID.desktop"
 
-cat > "$APPDIR/lily.svg" <<'EOF'
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"
-     viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="48" fill="#2B1B24"/>
-  <circle cx="128" cy="128" r="74" fill="none" stroke="#FFB6C1"
-          stroke-width="12"/>
-  <path d="M112 88v80l64-40z" fill="#FFB6C1"/>
-</svg>
-EOF
+# Ícone do app: nota musical que floresce num lírio (icones/lily.svg).
+cp "$PROJECT_DIR/icones/lily.svg" "$APPDIR/lily.svg"
 
 cp "$APPDIR/lily.svg" \
     "$APPDIR/usr/share/icons/hicolor/scalable/apps/lily.svg"

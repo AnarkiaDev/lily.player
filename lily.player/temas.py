@@ -1210,6 +1210,20 @@ QComboBox QAbstractItemView {
     outline: none;
 }
 
+/* Itens da lista de temas com cor explícita: a regra geral de QWidget
+   vencia o selection-color e o item destacado ficava ilegível. */
+QComboBox QAbstractItemView::item {
+    color: #4B0082;
+    padding: 3px 6px;
+}
+
+QComboBox QAbstractItemView::item:selected,
+QComboBox QAbstractItemView::item:selected:!active,
+QComboBox QAbstractItemView::item:hover {
+    background-color: #FF6961;
+    color: #FFFFFF;
+}
+
 QStatusBar {
     background-color: #FFC0CB;
     color: #4B0082;
@@ -2026,12 +2040,29 @@ QComboBox {
 }
 
 QComboBox QAbstractItemView {
-    background-color: #000000;
-    color: #8bac0f;
+    /* Fundo claro da "tela" LCD: a regra geral de QWidget (texto #000000)
+       também vale para os itens da lista, então o texto sai preto. Com fundo
+       preto (como era antes) os nomes dos temas ficavam invisíveis. */
+    background-color: #8bac0f;
+    color: #000000;
     border: 4px solid #000000;
     selection-background-color: #003300;
     selection-color: #00FF00;
     outline: none;
+}
+
+/* Itens da lista de temas com cor explícita: a regra geral de QWidget
+   vencia o selection-color e o item destacado ficava ilegível. */
+QComboBox QAbstractItemView::item {
+    color: #000000;
+    padding: 3px 6px;
+}
+
+QComboBox QAbstractItemView::item:selected,
+QComboBox QAbstractItemView::item:selected:!active,
+QComboBox QAbstractItemView::item:hover {
+    background-color: #003300;
+    color: #00FF00;
 }
 
 QStatusBar {
@@ -2606,6 +2637,20 @@ QComboBox QAbstractItemView {
     selection-background-color: #2E8BFF;
     selection-color: #FFFFFF;
     outline: none;
+}
+
+/* Itens da lista de temas com cor explícita: a regra geral de QWidget
+   vencia o selection-color e o item destacado ficava ilegível. */
+QComboBox QAbstractItemView::item {
+    color: #17314D;
+    padding: 3px 6px;
+}
+
+QComboBox QAbstractItemView::item:selected,
+QComboBox QAbstractItemView::item:selected:!active,
+QComboBox QAbstractItemView::item:hover {
+    background-color: #2E8BFF;
+    color: #FFFFFF;
 }
 
 QStatusBar {

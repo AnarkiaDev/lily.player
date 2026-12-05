@@ -39,6 +39,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QComboBox,
+    QStyledItemDelegate,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -1160,6 +1161,9 @@ class JanelaPrincipal(QMainWindow):
 
         rotulo_tema = QLabel("TEMA")
         self.combo_tema = QComboBox()
+        # Delegate "styled": sem ele o Qt desenha o item sob o mouse com um
+        # preto fixo, ignorando o tema (texto escuro sumia no LCD/DDLC/Y2K).
+        self.combo_tema.setItemDelegate(QStyledItemDelegate(self.combo_tema))
         self.combo_tema.addItems(list(TEMAS.keys()))
         self.combo_tema.setFixedWidth(155)
 
@@ -1670,6 +1674,9 @@ class JanelaPrincipal(QMainWindow):
         rotulo_playlist = QLabel("PLAYLIST")
         rotulo_playlist.setObjectName("tituloHotlinePainel")
         tela["combo_playlist"] = QComboBox()
+        tela["combo_playlist"].setItemDelegate(
+            QStyledItemDelegate(tela["combo_playlist"])
+        )
         tela["combo_playlist"].setObjectName("comboPlaylistHotline")
         tela["combo_playlist"].setMinimumWidth(180)
         tela["combo_playlist"].setToolTip(

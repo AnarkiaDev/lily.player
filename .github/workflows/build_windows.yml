@@ -58,7 +58,10 @@ jobs:
       # só com o VLC embutido, como no computador de quem baixa.
       - name: Testar o .exe sem VLC instalado
         run: |
-          choco uninstall vlc --yes --no-progress
+          choco uninstall vlc vlc.install --yes --no-progress --force-dependencies
+          # Garante: apaga o que sobrar da pasta e do registro do VLC.
+          Remove-Item -Recurse -Force "C:\Program Files\VideoLAN" -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force "HKLM:\SOFTWARE\VideoLAN" -ErrorAction SilentlyContinue
           if (Test-Path "C:\Program Files\VideoLAN\VLC\libvlc.dll") {
             throw "O VLC continua instalado: o teste não valeria"
           }

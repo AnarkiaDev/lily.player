@@ -54,6 +54,20 @@ jobs:
         run: |
           pyinstaller --noconfirm --clean build_windows.spec
 
+      # Desinstala o VLC da máquina e testa o .exe: assim ele precisa tocar
+      # só com o VLC embutido, como no computador de quem baixa.
+      - name: Testar o .exe sem VLC instalado
+        run: |
+          choco uninstall vlc --yes --no-progress
+          if (Test-Path "C:\Program Files\VideoLAN\VLC\libvlc.dll") {
+            throw "O VLC continua instalado: o teste não valeria"
+          }
+          $saida = Join-Path $env:RUNNER_TEMP "diagnostico.json"
+          $p = Start-Process -FilePath "lily.player\dist\Lily.exe" `
+            -ArgumentList "--diagnostico", "`"$saida`"" -Wait -PassThru
+          Get-Content $saida
+          if ($p.ExitCode -ne 0) { throw "O VLC embutido no Lily.exe não conseguiu tocar" }
+
       - name: Enviar Lily.exe como artifact
         uses: actions/upload-artifact@v4
         with:

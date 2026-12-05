@@ -44,8 +44,16 @@ def _primeira_biblioteca(diretorio: Path, padrao: str) -> Path | None:
 
 
 def _configurar_vlc_windows_embutido(base: Path) -> None:
-    """Configura o python-vlc para usar as DLLs extraídas pelo onefile."""
-    diretorio_plugins = base / "vlc" / "plugins"
+    """Configura o python-vlc para usar as DLLs extraídas pelo onefile.
+
+    Os plugins PRECISAM ficar em ``plugins`` ao lado da libvlc.dll: é lá
+    que o VLC procura sozinho. A variável VLC_PLUGIN_PATH definida pelo
+    Python não chega à libvlc no Windows (ela lê o ambiente por outra
+    cópia do runtime C), então não dá para depender dela.
+    """
+    diretorio_plugins = base / "plugins"
+    if not diretorio_plugins.is_dir():
+        diretorio_plugins = base / "vlc" / "plugins"  # builds antigos
     dll_vlc = base / "libvlc.dll"
     dll_core = base / "libvlccore.dll"
 
@@ -135,10 +143,60 @@ _configurar_vlc_embutido()
 # Dependências opcionais: se o VLC ou o mutagen não estiverem instalados,
 # a janela ainda abre e o restante da interface continua funcionando.
 # ---------------------------------------------------------------------------
+ERRO_IMPORTACAO_VLC: str | None = None
 try:
     import vlc
-except ImportError:  # pragma: no cover - depende do ambiente do usuário
+except (ImportError, OSError) as _erro:  # pragma: no cover - depende do ambiente
     vlc = None
+    ERRO_IMPORTACAO_VLC = f"{type(_erro).__name__}: {_erro}"
+except (Exception, SystemExit) as _erro:  # noqa: BLE001 - python-vlc chama sys.exit se a DLL falhar
+    vlc = None
+    ERRO_IMPORTACAO_VLC = f"{type(_erro).__name__}: {_erro}"
+
+
+def _pasta_log() -> Path:
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming"
+        return Path(base) / "Lily"
+    base = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+    return Path(base) / "lily"
+
+
+def relatorio_vlc() -> dict:
+    """Informações para descobrir por que o VLC não iniciou."""
+    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    plugins = base / "plugins"
+    info = {
+        "plataforma": sys.platform,
+        "empacotado": bool(getattr(sys, "frozen", False)),
+        "pasta_base": str(base),
+        "libvlc.dll": (base / "libvlc.dll").is_file(),
+        "libvlccore.dll": (base / "libvlccore.dll").is_file(),
+        "pasta_plugins": str(plugins),
+        "plugins_encontrados": sum(1 for _ in plugins.rglob("*.dll")) if plugins.is_dir() else 0,
+        "erro_importacao": ERRO_IMPORTACAO_VLC,
+        "VLC_PLUGIN_PATH": os.environ.get("VLC_PLUGIN_PATH"),
+        "PYTHON_VLC_LIB_PATH": os.environ.get("PYTHON_VLC_LIB_PATH"),
+    }
+    if vlc is not None:
+        try:
+            info["versao_vlc"] = vlc.libvlc_get_version().decode(errors="replace")
+        except Exception as erro:  # noqa: BLE001
+            info["versao_vlc"] = f"erro: {erro}"
+    return info
+
+
+def gravar_log_vlc(motivo: str) -> Path | None:
+    """Grava o motivo e o relatório em lily.log (pasta de configuração)."""
+    try:
+        pasta = _pasta_log()
+        pasta.mkdir(parents=True, exist_ok=True)
+        caminho = pasta / "lily.log"
+        linhas = [f"Motivo: {motivo}"] + [f"{k}: {v}" for k, v in relatorio_vlc().items()]
+        caminho.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+        return caminho
+    except OSError:
+        return None
 
 try:
     from mutagen import File as MutagenFile
@@ -166,6 +224,7 @@ class PlayerVLC(QObject):
         super().__init__(parent)
 
         self.disponivel = vlc is not None
+        self.motivo = ""  # por que a reprodução está indisponível (para a interface)
         self.instancia = None
         self.player = None
         self._media = None
@@ -173,17 +232,26 @@ class PlayerVLC(QObject):
         self._volume = 70
 
         if not self.disponivel:
+            self.motivo = "o VLC embutido não carregou"
+            gravar_log_vlc(f"{self.motivo} ({ERRO_IMPORTACAO_VLC})")
             return
 
         # "--no-video" evita janelas de vídeo; "--quiet" reduz o log do VLC.
-        self.instancia = vlc.Instance("--no-video", "--quiet")
+        try:
+            self.instancia = vlc.Instance("--no-video", "--quiet")
+        except Exception:  # noqa: BLE001
+            self.instancia = None
         if self.instancia is None:
             self.disponivel = False
+            self.motivo = "o VLC não conseguiu iniciar (plugins não encontrados)"
+            gravar_log_vlc(self.motivo)
             return
 
         self.player = self.instancia.media_player_new()
         if self.player is None:
             self.disponivel = False
+            self.motivo = "o VLC não conseguiu criar o player"
+            gravar_log_vlc(self.motivo)
             return
 
         self.player.audio_set_volume(self._volume)

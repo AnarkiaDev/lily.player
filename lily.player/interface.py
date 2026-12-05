@@ -2237,7 +2237,7 @@ class JanelaPrincipal(QMainWindow):
     def _tocar_arquivo(self, caminho: str) -> None:
         if not self.player.disponivel:
             self.statusBar().showMessage(
-                "python-vlc não encontrado: reprodução indisponível."
+                f"Reprodução indisponível: {self.player.motivo}. Detalhes em lily.log."
             )
             return
 
@@ -2281,7 +2281,7 @@ class JanelaPrincipal(QMainWindow):
     def _alternar_reproducao(self) -> None:
         if not self.player.disponivel:
             self.statusBar().showMessage(
-                "python-vlc não encontrado: reprodução indisponível."
+                f"Reprodução indisponível: {self.player.motivo}. Detalhes em lily.log."
             )
             return
 
@@ -2642,7 +2642,7 @@ class JanelaPrincipal(QMainWindow):
 
         if not self.player.disponivel:
             self.statusBar().showMessage(
-                "python-vlc não encontrado: a reprodução está desativada."
+                f"Reprodução indisponível: {self.player.motivo}. Detalhes em lily.log."
             )
 
     def closeEvent(self, event) -> None:

@@ -50,7 +50,7 @@ jobs:
       - name: Gerar o AppImage
         env:
           PYTHON_BIN: python
-          VERSION: "1.0.5"
+          VERSION: "1.0.6"
           ARCH: x86_64
         run: bash lily.player/build_appimage.sh
 

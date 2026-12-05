@@ -105,12 +105,14 @@ for dll in ("libvlc.dll", "libvlccore.dll"):
         raise SystemExit(f"DLL obrigatória do VLC não encontrada: {caminho_dll}")
     binaries.append((str(caminho_dll), "."))
 
-# Copia a árvore inteira de plugins para _MEIPASS/vlc/plugins.
+# Copia a árvore inteira de plugins para _MEIPASS/plugins, ao lado da
+# libvlc.dll: é onde o VLC procura sozinho no Windows. (Em _MEIPASS/vlc/plugins
+# ele não achava, e o Player abria sem conseguir tocar.)
 for arquivo in VLC_PLUGINS_DIR.rglob("*"):
     if not arquivo.is_file():
         continue
     relativo = arquivo.relative_to(VLC_PLUGINS_DIR)
-    destino = Path("vlc") / "plugins" / relativo.parent
+    destino = Path("plugins") / relativo.parent
     datas.append((str(arquivo), str(destino)))
 
 # ---------------------------------------------------------------------------

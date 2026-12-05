@@ -1,20 +1,42 @@
 """
 Gerenciamento das configurações da Lily.
 
-O arquivo config.json fica ao lado deste módulo e guarda:
+Onde fica o config.json:
+- rodando pelo código-fonte: ao lado deste módulo (como sempre foi);
+- rodando empacotado (PyInstaller): na pasta de dados do usuário
+  (%APPDATA%\\Lily no Windows, ~/.config/lily no Linux), porque a pasta
+  do executável onefile é temporária e apagada quando o app fecha.
+
+Ele guarda:
 - pastas_musicas: lista de pastas adicionadas pelo usuário;
 - ultima_musica: caminho da última música reproduzida;
 - tema: nome do tema atual ("Bocchi", "Oyasumi Punpun", "Hotline Miami",
-  "DDLC", "Neon Synth", "Matrix" ou "LCD");
+  "DDLC", "Neon Synth", "Matrix", "LCD", "Red Blood" ou "Y2K");
 - volume: volume do player (0 a 100).
 """
 
 import json
+import os
+import sys
 from copy import deepcopy
 from pathlib import Path
 
-# Caminho padrão: mesma pasta dos arquivos do projeto.
-CAMINHO_PADRAO = Path(__file__).resolve().parent / "config.json"
+
+def _pasta_config() -> Path:
+    """Pasta onde o config.json deve ficar (ver docstring do módulo)."""
+    if not getattr(sys, "frozen", False):
+        return Path(__file__).resolve().parent
+
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming"
+        return Path(base) / "Lily"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Lily"
+    base = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+    return Path(base) / "lily"
+
+
+CAMINHO_PADRAO = _pasta_config() / "config.json"
 
 # Estrutura base usada quando o arquivo ainda não existe.
 CONFIG_PADRAO = {
@@ -32,6 +54,8 @@ TEMAS_VALIDOS = (
     "Neon Synth",
     "Matrix",
     "LCD",
+    "Red Blood",
+    "Y2K",
 )
 
 

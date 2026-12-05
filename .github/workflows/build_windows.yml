@@ -1,0 +1,59 @@
+name: Build Windows
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Gerar Lily.exe
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Instalar dependências Python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install PyQt6 python-vlc mutagen pyinstaller
+
+      - name: Instalar VLC
+        run: |
+          choco install vlc --yes --no-progress
+          "VLC_DIR=C:\Program Files\VideoLAN\VLC" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Verificar VLC
+        run: |
+          $obrigatorios = @(
+            "$env:VLC_DIR\libvlc.dll",
+            "$env:VLC_DIR\libvlccore.dll",
+            "$env:VLC_DIR\plugins"
+          )
+          foreach ($caminho in $obrigatorios) {
+            if (-not (Test-Path $caminho)) {
+              throw "Arquivo ou pasta do VLC não encontrado: $caminho"
+            }
+          }
+
+      - name: Gerar executável com PyInstaller
+        working-directory: lily.player
+        run: |
+          pyinstaller --noconfirm --clean build_windows.spec
+
+      - name: Enviar Lily.exe como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lily-Windows
+          path: lily.player/dist/Lily.exe
+          if-no-files-found: error

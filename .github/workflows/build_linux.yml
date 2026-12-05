@@ -1,0 +1,69 @@
+name: Build Linux
+
+# Gera o Lily em AppImage (Python, PyQt6 e VLC embutidos) usando o
+# lily.player/build_appimage.sh. Roda no Ubuntu 22.04 de propósito: um
+# AppImage feito numa glibc mais antiga funciona em mais distribuições.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "lily.player/**"
+      - ".github/workflows/build_linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    name: Gerar Lily.AppImage
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar VLC e dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            vlc libvlc-dev libvlccore-dev vlc-plugin-base \
+            libfuse2 file desktop-file-utils \
+            libxcb-cursor0 libxkbcommon-x11-0 libegl1
+
+      - name: Baixar o appimagetool
+        run: |
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          echo "APPIMAGETOOL=$PWD/appimagetool" >> "$GITHUB_ENV"
+          # Sem FUSE no runner: o appimagetool se extrai e roda direto.
+          echo "APPIMAGE_EXTRACT_AND_RUN=1" >> "$GITHUB_ENV"
+
+      - name: Gerar o AppImage
+        env:
+          PYTHON_BIN: python
+          VERSION: "1.0.5"
+          ARCH: x86_64
+        run: bash lily.player/build_appimage.sh
+
+      - name: Nome fixo para o artifact
+        run: |
+          mkdir -p saida
+          cp lily.player/dist/Lily-*-x86_64.AppImage saida/Lily-x86_64.AppImage
+          chmod +x saida/Lily-x86_64.AppImage
+          ls -la saida
+
+      - name: Enviar Lily-x86_64.AppImage como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lily-Linux
+          path: saida/Lily-x86_64.AppImage
+          if-no-files-found: error

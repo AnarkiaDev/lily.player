@@ -47,6 +47,7 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QSlider,
     QStackedWidget,
@@ -56,6 +57,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from apoio import abrir_apoio, hora_de_lembrar
 from config_manager import ConfigManager
 from logica_shuffle import embaralhar_lista
 from player_vlc import PlayerVLC
@@ -1086,6 +1088,29 @@ class JanelaPrincipal(QMainWindow):
         self.aplicar_tema(self.config.tema)
         self._restaurar_estado()
 
+        # Lembrete único de apoio, alguns segundos depois de abrir.
+        QTimer.singleShot(8000, self._talvez_lembrar_apoio)
+
+    def _talvez_lembrar_apoio(self) -> None:
+        """Mostra, uma única vez na vida, o convite pra apoiar o Lily."""
+        if not hora_de_lembrar(self.config.dados):
+            self.config.salvar()  # guarda a data do primeiro uso
+            return
+        self.config.salvar()
+        caixa = QMessageBox(self)
+        caixa.setWindowTitle("Apoiar o Lily")
+        caixa.setText("Curtindo o Lily?")
+        caixa.setInformativeText(
+            "Ele é grátis, sem anúncio e feito por uma pessoa só. "
+            "Se ele faz parte do seu dia, dá pra me pagar um café. "
+            "Este aviso não aparece de novo."
+        )
+        apoiar = caixa.addButton("☕ Apoiar", QMessageBox.ButtonRole.AcceptRole)
+        caixa.addButton("Agora não", QMessageBox.ButtonRole.RejectRole)
+        caixa.exec()
+        if caixa.clickedButton() is apoiar:
+            abrir_apoio()
+
     @property
     def tela_atual(self) -> dict:
         """Conjunto de widgets da tela visível no momento."""
@@ -1174,12 +1199,22 @@ class JanelaPrincipal(QMainWindow):
         )
         self.botao_minimizar.setCursor(Qt.CursorShape.PointingHandCursor)
 
+        # Botão de apoio: usa o mesmo estilo do MINIMIZAR em todos os temas.
+        self.botao_apoio = QPushButton("☕")
+        self.botao_apoio.setObjectName("botaoApoio")
+        self.botao_apoio.setToolTip(
+            "Apoiar o Lily: ele é grátis e feito por uma pessoa só"
+        )
+        self.botao_apoio.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.botao_apoio.clicked.connect(abrir_apoio)
+
         layout.addWidget(rotulo_volume)
         layout.addWidget(self.barra_volume)
         layout.addSpacing(12)
         layout.addWidget(rotulo_tema)
         layout.addWidget(self.combo_tema)
         layout.addSpacing(4)
+        layout.addWidget(self.botao_apoio)
         layout.addWidget(self.botao_minimizar)
         return barra
 

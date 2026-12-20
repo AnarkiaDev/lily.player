@@ -134,7 +134,7 @@ QPushButton#botaoAuxiliar {
     font-size: 12px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     border-radius: 12px;
     padding: 6px 12px;
     font-size: 12px;
@@ -143,7 +143,7 @@ QPushButton#botaoMinimizar {
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #FF9EB5, stop:1 #FF8FAB);
     border-color: #FF8FAB;
@@ -153,7 +153,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #FF8FAB, stop:1 #8E4F68);
     color: #FFF5F5;
@@ -413,14 +413,14 @@ QPushButton#botaoAuxiliar {
     padding: 5px 10px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 4px 10px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: #111111;
     border-color: #EEEEAA;
     color: #EEEEAA;
@@ -429,7 +429,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: #FFFFFF;
     color: #000000;
 }
@@ -819,14 +819,14 @@ QPushButton#botaoAuxiliar {
     padding: 7px 14px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 5px 10px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #FF00FF, stop:1 #2B0B4A);
     color: #1A0B2E;
@@ -835,7 +835,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: #00FFFF;
     color: #1A0B2E;
 }
@@ -1089,14 +1089,14 @@ QPushButton#botaoAuxiliar {
     padding: 6px 12px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 5px 10px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #FFC0CB, stop:1 #FFA6B9);
     color: #4B0082;
@@ -1105,7 +1105,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #FF6961, stop:1 #E6A6B2);
     color: #FFFFFF;
@@ -1383,14 +1383,14 @@ QPushButton#botaoAuxiliar {
     padding: 7px 14px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 5px 10px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: #E0B0FF;
     color: #0A0A14;
 }
@@ -1398,7 +1398,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: #00FFFF;
     color: #0A0A14;
     border-color: #00FFFF;
@@ -1659,14 +1659,14 @@ QPushButton#botaoAuxiliar {
     padding: 7px 12px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 5px 10px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #00FF00, stop:1 #008800);
     color: #000000;
@@ -1675,7 +1675,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: #008800;
     color: #000000;
 }
@@ -1933,14 +1933,14 @@ QPushButton#botaoAuxiliar {
     padding: 5px 10px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 4px 8px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: #A3C414;
     color: #000000;
 }
@@ -1948,7 +1948,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #003300, stop:1 #000000);
     color: #8bac0f;
@@ -2230,14 +2230,14 @@ QPushButton#botaoAuxiliar {
     padding: 7px 12px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 5px 10px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #ff0000, stop:1 #8b0000);
     color: #000000;
@@ -2246,7 +2246,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: #330000;
     color: #ff3333;
 }
@@ -2508,14 +2508,14 @@ QPushButton#botaoAuxiliar {
     padding: 7px 14px;
 }
 
-QPushButton#botaoMinimizar {
+QPushButton#botaoMinimizar, QPushButton#botaoApoio {
     padding: 5px 12px;
 }
 
 QPushButton:hover,
 QPushButton#botaoControle:hover,
 QPushButton#botaoAuxiliar:hover,
-QPushButton#botaoMinimizar:hover {
+QPushButton#botaoMinimizar:hover, QPushButton#botaoApoio:hover {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #FFFFFF, stop:0.5 #F0DEFF, stop:0.51 #DCBFFF, stop:1 #C79BFF);
     border: 1px solid #FFFFFF;
@@ -2525,7 +2525,7 @@ QPushButton#botaoMinimizar:hover {
 QPushButton:pressed,
 QPushButton#botaoControle:pressed,
 QPushButton#botaoAuxiliar:pressed,
-QPushButton#botaoMinimizar:pressed {
+QPushButton#botaoMinimizar:pressed, QPushButton#botaoApoio:pressed {
     background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
         stop:0 #99C7FF, stop:0.5 #B9DAFF, stop:1 #FFFFFF);
     border: 1px solid #2E8BFF;

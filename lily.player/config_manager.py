@@ -12,7 +12,8 @@ Ele guarda:
 - ultima_musica: caminho da última música reproduzida;
 - tema: nome do tema atual ("Bocchi", "Oyasumi Punpun", "Hotline Miami",
   "DDLC", "Neon Synth", "Matrix", "LCD", "Red Blood" ou "Y2K");
-- volume: volume do player (0 a 100).
+- volume: volume do player (0 a 100);
+- apoio_primeiro_uso / apoio_lembrado: controle do lembrete único de apoio.
 """
 
 import json
@@ -44,6 +45,9 @@ CONFIG_PADRAO = {
     "ultima_musica": "",
     "tema": "Bocchi",
     "volume": 70,
+    # Lembrete único de apoio (ver apoio.py).
+    "apoio_primeiro_uso": 0,
+    "apoio_lembrado": False,
 }
 
 TEMAS_VALIDOS = (
